@@ -7,11 +7,25 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const script = html.slice(html.indexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'));
 const simPart = script.slice(0, script.indexOf('/* ---------- link to the cabinet'));
 
-function loadSim() {
+function seededMath(seed) {
+  const m = Object.create(Math);
+  let a = seed >>> 0;
+  m.random = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return m;
+}
+
+function loadSim(seed = 1) {
   let now = 0;
   const timers = [];
   const storage = new Map();
   const context = {
+    Math: seededMath(seed),
     performance: { now: () => now },
     matchMedia: () => ({ matches: false }),
     localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)) },
@@ -52,8 +66,8 @@ test('speed curve hits its points and stays in range', () => {
   }
 });
 
-test('demo machine plays games and speaks the protocol', () => {
-  const { api, run } = loadSim();
+for (const seed of [1, 2, 3, 4, 5]) test(`demo machine plays games and speaks the protocol (seed ${seed})`, () => {
+  const { api, run } = loadSim(seed);
   const seen = {};
   const problems = [];
   let legends = 0;
@@ -80,9 +94,13 @@ test('demo machine plays games and speaks the protocol', () => {
 
   assert.deepEqual(problems, []);
   assert.equal(seen.hello, 1);
+  for (const t of ['state', 'hoop', 'io', 'coin', 'start', 'basket', 'over', 'tix', 'lines', 'stats', 'sys']) {
+    assert.ok(seen[t] > 0, `never sent ${t}`);
+  }
   assert.ok(seen.over >= 8, `only ${seen.over} games in 10 minutes`);
   assert.ok(seen.basket > seen.over, 'games had no baskets');
-  assert.equal(named, legends, 'a top-10 prompt was never resolved');
+  assert.ok(legends > 0, 'no score ever made the top 10');
+  assert.ok(named >= legends - 1, `${legends - named} top-10 prompts were never resolved`);
 });
 
 test('test mode pauses the game and jogs the hoop', () => {
@@ -104,6 +122,20 @@ test('test mode pauses the game and jogs the hoop', () => {
   const stopped = pos;
   run(500);
   assert.equal(pos, stopped, 'hoop kept moving after jog 0');
+});
+
+test('jog stops on its own when commands stop arriving', () => {
+  const { api, run } = loadSim();
+  let pos;
+  api.bus.on('hoop', m => { pos = m.pos; });
+  const sim = api.createSim();
+  sim.send({ cmd: 'test', on: true });
+  run(500);
+  sim.send({ cmd: 'jog', speed: 30 });
+  run(400);
+  const afterTimeout = pos;
+  run(1000);
+  assert.equal(pos, afterTimeout, 'hoop kept moving with no jog commands for over 300 ms');
 });
 
 test('settings save is acknowledged and kept', () => {

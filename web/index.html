@@ -673,6 +673,7 @@ function createSim() {
   }
   function move(dt) {
     S.speed = speedNow();
+    if (S.test && S.jog && S.clock - S.jogAt > 0.3) S.jog = 0;
     if (S.test) { if (!S.jog) return; S.dir = Math.sign(S.jog); }
     if (S.pause > 0) { S.pause -= dt; S.speed = 0; return; }
     const before = S.pos;
@@ -763,7 +764,7 @@ function createSim() {
         emit(snapshot());
         log(S.test ? 'Test mode on, game paused' : 'Test mode off, back to attract');
         break;
-      case 'jog': if (S.test) S.jog = clamp(+c.speed || 0, -100, 100); break;
+      case 'jog': if (S.test) { S.jog = clamp(+c.speed || 0, -100, 100); S.jogAt = S.clock; } break;
       case 'lamp': if (S.test) S.lamp = !!c.on; break;
       case 'pulse': {
         const bit = { tixMotor: 1, tixCounter: 2, coinCounter: 3 }[c.ch];

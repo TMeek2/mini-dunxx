@@ -2,7 +2,7 @@
 
 While waiting on parts, we built the page the ESP32 will serve on the home network. [Try it](https://tmeek2.github.io/mini-dunxx/web/): with no cabinet connected, a demo machine plays a game every 20 seconds or so.
 
-![Dunxx HQ in demo mode](../images/control-page.png)
+![Dunxx HQ in demo mode](../images/control-page.jpg)
 
 ## What's on it
 

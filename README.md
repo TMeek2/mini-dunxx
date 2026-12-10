@@ -6,7 +6,7 @@
 
 <p align="center"><a href="https://tmeek2.github.io/mini-dunxx/web/">Try the control page</a> · <a href="https://tmeek2.github.io/mini-dunxx/docs/hardware/wiring-map.html">Wiring map</a> · <a href="docs/build-log/">Build log</a></p>
 
-![The control page in demo mode: scoreboard, hoop radar and play-by-play](docs/images/control-page.png)
+![The control page in demo mode: scoreboard, hoop radar and play-by-play](docs/images/control-page.jpg)
 
 ## What this is
 

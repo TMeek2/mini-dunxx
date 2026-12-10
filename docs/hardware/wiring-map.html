@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mini Dunxx Rewire Map</title>
-<meta name="claude:search" content="An interactive wiring map for rebuilding a Mini Dunxx kids basketball arcade machine. Tap any wire to trace it from the old main board plug, through the new optocoupler, driver, display and sound boards, to an ESP32-S3 pin. Includes chip pinouts, a power map, and a checklist for cutting and landing each wire. Purple arcade-cabinet colors with color-coded wires, like a shop wiring diagram.">
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bungee&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -173,6 +171,7 @@ img { max-width: 100%; }
   <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
   <div class="wrap">
     <h1>Mini Dunxx Rewire Map</h1>
+    <p class="warn"><b>Work in progress.</b> This map comes from the service manual and hasn't been tested on a running machine yet, and the firmware isn't written. Check every pin with a meter before cutting anything.</p>
     <p class="lede">Every wire from the old ICE main board (HP2001X) to the new ESP32-S3 controller. <b>Tap any wire, pin or row to trace it</b> from the old plug, through the new board, to its ESP32 pin.</p>
   </div>
 </header>
@@ -253,7 +252,7 @@ img { max-width: 100%; }
   <section aria-labelledby="t-power">
     <h2 id="t-power">Power</h2>
     <div class="chain"><span>Original power cord</span><i>→</i><span>Power switch (back of front cabinet)</span><i>→</i><span>Mean Well L / N / ground</span><i>→</i><span>V+ through 10A fuse</span><i>→</i><span>+12V strip</span></div>
-    <p class="warn"><b>Set the Mean Well's input switch to 115V before plugging in.</b> Have someone who has done mains wiring check the cord, switch and Mean Well connections.</p>
+    <p class="warn"><b>Set the Mean Well's input switch to match your mains (115V or 230V) before plugging in.</b> The wrong setting destroys the supply. Have someone who has done mains wiring check the cord, switch and Mean Well connections.</p>
     <div class="rails">
       <div class="rail c-pwr">
         <div class="src">+12V strip</div>
@@ -303,7 +302,7 @@ img { max-width: 100%; }
           <li><b>Every wire:</b> one probe on the plug pin, one on the part it should reach. The manual's scan is blurry.</li>
           <li><b>P3-6 and P3-9:</b> probably the removed ball gate. Confirm, then tape off.</li>
           <li><b>P4-3 "Ball buttons":</b> find where it goes. Leave it unconnected for now.</li>
-          <li><b>RE1, RE2, RE3:</b> with 12V on P3-7, turn the hoop by hand. 0V to 12V, or 0V to floating, is fine. 0V to 5V means the optocoupler input needs a different setup; see docs/hardware/wiring.md.</li>
+          <li><b>RE1, RE2, RE3:</b> with 12V on P3-7, turn the hoop by hand. 0V to 12V, or 0V to floating, is fine. 0V to 5V means stop: those three need a 5V input stage. Open an issue before connecting them.</li>
           <li><b>Start lamp:</b> one side should already get +12V from the harness.</li>
           <li><b>Other plugs:</b> photograph any connector on the old board that isn't P2, P3 or P4 (power, rotating light, basketball lights).</li>
         </ul>
@@ -312,7 +311,7 @@ img { max-width: 100%; }
         <h3>Bring it up one part at a time</h3>
         <ol>
           <li>Power only: check 12V, 5V and 3.3V with a meter. Nothing gets hot.</li>
-          <li>Inputs: coins, Start button, basket sensor and hoop position show up in the test screen.</li>
+          <li>Inputs: coins, Start button, basket sensor and hoop position show up in the firmware's input test.</li>
           <li>Hoop motor: slow speed first, then check the clutch still slips by hand.</li>
           <li>Tickets: dispenser, ticket sense and the meters.</li>
           <li>Display: score and hourglass.</li>
@@ -322,7 +321,7 @@ img { max-width: 100%; }
     </div>
   </section>
 
-  <footer>Pinouts from the ICE Mini Dunxx service manual (ICEDOC MD9001, Rev A, 2003), page 19. Parts from docs/hardware/bill-of-materials.md.</footer>
+  <footer>Pinouts from the ICE Mini Dunxx service manual (ICEDOC MD9001, Rev A, 2003), page 19. Parts from the <a href="bill-of-materials.md">bill of materials</a>. Full notes in the <a href="wiring.md">wiring guide</a>.</footer>
 </main>
 
 <script>

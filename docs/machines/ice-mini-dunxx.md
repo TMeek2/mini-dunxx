@@ -12,6 +12,10 @@ A kids' redemption basketball game by Innovative Concepts in Entertainment (ICE)
 | Service manual | ICEDOC MD9001 Rev A |
 | Related games | Full Court Frenzy shares the hoop position encoder board and motor family |
 
+## Photos
+
+Photos of the cabinet, the old board and each connector are coming in the [build log](../build-log/). If you have a Mini Dunxx, photos of yours are welcome; open an issue or a pull request.
+
 ## Where to get the manual and parts
 
 The manual and datasheets aren't copied into this repo. Get them from their publishers:
