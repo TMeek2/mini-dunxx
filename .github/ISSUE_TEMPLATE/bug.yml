@@ -1,0 +1,21 @@
+name: Bug
+description: Something in the control page, firmware or docs is wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Page and tab, firmware version, or doc link.
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: Browser and device, or machine and controller hardware.

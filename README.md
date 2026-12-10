@@ -1,3 +1,65 @@
-# Mini Dunxx
+<p align="center"><img src="assets/logo.svg" width="112" alt="Mini Dunxx logo: a basketball on a purple cabinet"></p>
 
-Bringing an ICE Mini Dunxx kids' basketball arcade machine back to life with an ESP32-S3.
+<h1 align="center">Mini Dunxx</h1>
+
+<p align="center">Bring a 2000s kids' basketball arcade machine back to life with an ESP32-S3.<br>Keep the cabinet, hoop, display, coin door and ticket dispenser. Replace the dead main board. Write your own games.</p>
+
+<p align="center"><a href="https://tmeek2.github.io/mini-dunxx/web/">Try the control page</a> · <a href="https://tmeek2.github.io/mini-dunxx/docs/hardware/wiring-map.html">Wiring map</a> · <a href="docs/build-log/">Build log</a></p>
+
+![The control page in demo mode: scoreboard, hoop radar and play-by-play](docs/images/control-page.png)
+
+## What this is
+
+The [ICE Mini Dunxx](docs/machines/ice-mini-dunxx.md) is a kids' redemption basketball game from about 2003: a purple cabinet, a hoop that slides side to side, a score display and a ticket dispenser. When its main board dies, replacement boards are hard to find. This project swaps the board for an ESP32-S3 and a few cheap modules while reusing every original part that still works.
+
+You get:
+
+- **A wiring plan** from every pin on the old connectors to the new board, with an [interactive map](https://tmeek2.github.io/mini-dunxx/docs/hardware/wiring-map.html).
+- **A parts list** that comes to a little under $300, mostly from Amazon.
+- **A hoop motor upgrade** for worn, grinding gearmotors.
+- **Dunxx HQ**, an animated control page the ESP32 serves on your Wi-Fi. It has a live scoreboard, a hoop radar, a curve editor for the hoop's speed, a top-10 board with arcade initials, a test bench and a full-screen scoreboard for a TV. It runs a demo machine when no cabinet is connected, so you can [try it now](https://tmeek2.github.io/mini-dunxx/web/).
+- **Firmware** that runs the game. This is the next step and isn't written yet.
+
+## Status
+
+| Piece | State |
+|---|---|
+| Machine research and wiring plan | Done |
+| Parts | Ordered, waiting on delivery |
+| Control page and protocol | Done ([web/](web/)) |
+| Firmware | Not started ([firmware/](firmware/)) |
+| Hoop motor swap | Parts ordered |
+
+Progress is posted in the [build log](docs/build-log/).
+
+## Got a different machine?
+
+The approach works for most redemption games with a dead board. Their parts are switches, lamps, a DC motor, a ticket dispenser and a serial display, and the same five modules drive all of them. Look at [Adding a machine](docs/machines/adding-a-machine.md) to map yours, then send a pull request so the next person doesn't start from scratch.
+
+## Start here
+
+1. Read [Safety](docs/safety.md). The cabinet runs on mains power.
+2. Identify your machine and find its service manual ([Mini Dunxx](docs/machines/ice-mini-dunxx.md)).
+3. Buy the parts in the [bill of materials](docs/hardware/bill-of-materials.md).
+4. Follow the [wiring guide](docs/hardware/wiring.md), one part at a time.
+5. Open [web/index.html](web/index.html) in a browser to see the control page.
+
+## Repository layout
+
+| Path | What's there |
+|---|---|
+| [docs/](docs/) | Safety, hardware guides, machine profiles, build log |
+| [web/](web/) | The control page (one HTML file), its protocol, and tests |
+| [firmware/](firmware/) | ESP32-S3 firmware (planned) |
+| [assets/](assets/) | Logo and artwork |
+| [AGENTS.md](AGENTS.md) | How AI coding agents should work in this repo |
+
+## Contributing
+
+Machine profiles, firmware, photos and corrections are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). This repo ships with the [pstack](https://github.com/cursor/plugins/tree/main/pstack) and [tstack](https://github.com/t3dotgg/tstack) agent skills, so Claude Code and Codex follow the same review-and-prove workflow the maintainers use.
+
+## License
+
+Code (the control page, firmware, scripts and tests) is under the [MIT License](LICENSE). Docs, diagrams, photos and artwork are under [CC BY 4.0](LICENSE-docs). The vendored tstack skills in `.claude/skills/` keep their own [MIT license](.claude/skills/LICENSE-tstack).
+
+This is a fan project. It isn't affiliated with or endorsed by Innovative Concepts in Entertainment (ICE), Betson, or Multi Products. "Mini Dunxx" and other product names belong to their owners and are used here only to say which machine the project fits. Service manuals and datasheets aren't copied here; the docs link to where their owners publish them.

@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mini Dunxx Rewire Map</title>
+<meta name="claude:search" content="An interactive wiring map for rebuilding a Mini Dunxx kids basketball arcade machine. Tap any wire to trace it from the old main board plug, through the new optocoupler, driver, display and sound boards, to an ESP32-S3 pin. Includes chip pinouts, a power map, and a checklist for cutting and landing each wire. Purple arcade-cabinet colors with color-coded wires, like a shop wiring diagram.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bungee&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: shop bench sheet. Purple cabinet header, a wire tracer, the full system diagram, then per-plug cards, chip pinouts, power rails and checks. */
+:root {
+  --bg: #f5f1fa;
+  --panel: #fffdff;
+  --ink: #22153a;
+  --muted: #66597d;
+  --line: #dcd2ea;
+  --brand: #5b2a9e;
+  --brand-ink: #ffffff;
+  --c-in: #1d8248;
+  --c-out: #c25509;
+  --c-mot: #c0186a;
+  --c-disp: #8f6a00;
+  --c-snd: #1b6fb0;
+  --c-pwr: #c62828;
+  --c-gnd: #4b4459;
+  --c-off: #9d93ae;
+  --display: 'Bungee', 'Impact', 'Arial Black', sans-serif;
+  --body: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1028; --panel: #24163a; --ink: #f2ecfb; --muted: #b2a5c9; --line: #3b2a55;
+    --brand: #3a1d66; --brand-ink: #f6f0ff;
+    --c-in: #4ade80; --c-out: #fb923c; --c-mot: #f472b6; --c-disp: #facc15; --c-snd: #60a5fa;
+    --c-pwr: #f87171; --c-gnd: #b4adc2; --c-off: #776a8c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1028; --panel: #24163a; --ink: #f2ecfb; --muted: #b2a5c9; --line: #3b2a55;
+  --brand: #3a1d66; --brand-ink: #f6f0ff;
+  --c-in: #4ade80; --c-out: #fb923c; --c-mot: #f472b6; --c-disp: #facc15; --c-snd: #60a5fa;
+  --c-pwr: #f87171; --c-gnd: #b4adc2; --c-off: #776a8c;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; }
+.c-in { --c: var(--c-in); } .c-out { --c: var(--c-out); } .c-mot { --c: var(--c-mot); }
+.c-disp { --c: var(--c-disp); } .c-snd { --c: var(--c-snd); } .c-pwr { --c: var(--c-pwr); }
+.c-gnd { --c: var(--c-gnd); } .c-off { --c: var(--c-off); }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { background: var(--brand); color: var(--brand-ink); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+header.top .wrap { padding-block: 28px 22px; display: grid; gap: 8px; }
+.stripe { height: 8px; display: grid; grid-template-columns: repeat(4, 1fr); }
+.stripe span:nth-child(1) { background: #3ecf6b; } .stripe span:nth-child(2) { background: #ff8a1f; }
+.stripe span:nth-child(3) { background: #ff4fa3; } .stripe span:nth-child(4) { background: #ffd23f; }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.05; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+.lede { margin: 0; max-width: 62ch; opacity: .92; }
+.lede b { font-weight: 700; }
+
+main.wrap { display: grid; gap: 40px; padding-block: 28px 64px; }
+section { display: grid; gap: 14px; min-width: 0; }
+h2 { font-family: var(--display); font-weight: 400; font-size: 1.25rem; margin: 0; letter-spacing: .02em; text-wrap: balance; }
+h3 { margin: 0; font-size: 1rem; }
+.sub { color: var(--muted); margin: 0; max-width: 70ch; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* tracer */
+.tracer { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 14px; }
+.tracer-top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.tracer label { font-weight: 700; }
+select { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); max-width: 100%; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: inherit; font-size: .85rem; border: 1.5px solid var(--c); color: var(--ink); background: transparent; border-radius: 999px; padding: 4px 12px 4px 10px; display: inline-flex; gap: 7px; align-items: center; cursor: pointer; }
+.chip::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.chip[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 18%, transparent); }
+.chip:focus-visible, button:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--c, var(--brand)); outline-offset: 2px; }
+.route { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: stretch; }
+.hop { border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; min-width: 0; background: var(--bg); }
+.hop .k { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.hop b { font-family: var(--mono); font-size: 1.05rem; color: var(--c); overflow-wrap: anywhere; }
+.hop small { color: var(--muted); }
+.arrow { align-self: center; width: 28px; height: 4px; background: var(--c); border-radius: 2px; position: relative; }
+.arrow::after { content: ""; position: absolute; right: -2px; top: -5px; border: 7px solid transparent; border-left-color: var(--c); border-right: 0; }
+.note { margin: 0; padding-left: 12px; border-left: 4px solid var(--c); max-width: 75ch; }
+@media (max-width: 720px) {
+  .route { grid-template-columns: 1fr; }
+  .arrow { width: 4px; height: 18px; justify-self: center; }
+  .arrow::after { left: -5px; right: auto; top: auto; bottom: -3px; border: 7px solid transparent; border-top-color: var(--c); border-bottom: 0; }
+}
+
+/* diagram */
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+#diagram { display: block; min-width: 900px; width: 100%; height: auto; }
+#diagram text { fill: var(--ink); font-family: var(--body); font-size: 11.5px; }
+#diagram .h { font-family: var(--display); font-size: 13px; letter-spacing: .03em; }
+#diagram .s { fill: var(--muted); font-size: 10.5px; }
+#diagram .pn { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
+#diagram .gp { font-family: var(--mono); font-size: 11px; font-weight: 600; }
+#diagram .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+#diagram .mod { fill: var(--bg); stroke: var(--c); stroke-width: 1.6; }
+#diagram .esp { fill: var(--panel); stroke: var(--muted); stroke-width: 2; }
+#diagram .dot { fill: var(--c); }
+#diagram .wire { fill: none; stroke: var(--c); stroke-width: 1.8; stroke-linecap: round; opacity: .85; }
+#diagram .wire.off { stroke-dasharray: 3 4; }
+#diagram [data-sig] { cursor: pointer; transition: opacity .15s; }
+#diagram.tracing [data-sig]:not(.hit) { opacity: .12; }
+#diagram .wire.hit { stroke-width: 3.6; opacity: 1; }
+.hint { color: var(--muted); font-size: .85rem; margin: 0; }
+
+/* connector cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.card header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.card header .mono { color: var(--muted); font-size: .8rem; }
+.pins { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pins li { display: grid; grid-template-columns: 2.1rem 1fr auto; gap: 8px; align-items: center; border-radius: 8px; padding: 4px 6px; border-left: 4px solid var(--c); background: color-mix(in srgb, var(--c) 6%, transparent); }
+.pins li.hit { background: color-mix(in srgb, var(--c) 22%, transparent); }
+.pins .n { font-family: var(--mono); font-weight: 600; text-align: center; color: var(--c); }
+.pins button.sig { all: unset; cursor: pointer; display: grid; min-width: 0; border-radius: 4px; }
+.pins button.sig:focus-visible { outline: 2px solid var(--c); }
+.pins .what { font-weight: 700; font-size: .92rem; }
+.pins .to { font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
+.pins input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--c); }
+.progress { font-size: .85rem; color: var(--muted); }
+
+/* chips (DIP) */
+.dips { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.dip { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 8px; min-width: 0; }
+.dip svg { width: 100%; max-width: 480px; height: auto; justify-self: center; }
+.dip svg text { font-family: var(--mono); font-size: 11px; fill: var(--ink); }
+.dip svg .num { fill: var(--muted); font-size: 10px; }
+.dip svg .body { fill: var(--ink); opacity: .9; }
+.dip svg .chipname { fill: var(--bg); font-family: var(--display); font-size: 13px; }
+.dip svg .leg { fill: var(--c); }
+.dip svg .lbl { fill: var(--c); }
+.dip svg .unused { fill: var(--muted); }
+.terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.term { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 8px; min-width: 0; }
+.term dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: .9rem; }
+.term dt { font-family: var(--mono); font-weight: 600; color: var(--c); }
+.term dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+/* power rails */
+.rails { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.rail { background: var(--panel); border: 1px solid var(--line); border-top: 6px solid var(--c); border-radius: 14px; padding: 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.rail .src { font-weight: 700; }
+.rail ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: .92rem; }
+.chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .9rem; }
+.chain span { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
+.chain i { font-style: normal; color: var(--c-pwr); font-weight: 700; }
+.warn { border-left: 4px solid var(--c-pwr); padding: 8px 12px; background: color-mix(in srgb, var(--c-pwr) 8%, transparent); border-radius: 0 8px 8px 0; margin: 0; }
+
+/* checks */
+.twocol { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.list { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.list ol, .list ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.list li::marker { font-family: var(--mono); color: var(--muted); font-weight: 600; }
+footer { color: var(--muted); font-size: .85rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <div class="wrap">
+    <h1>Mini Dunxx Rewire Map</h1>
+    <p class="lede">Every wire from the old ICE main board (HP2001X) to the new ESP32-S3 controller. <b>Tap any wire, pin or row to trace it</b> from the old plug, through the new board, to its ESP32 pin.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section aria-labelledby="t-trace">
+    <h2 id="t-trace">Trace a wire</h2>
+    <div class="tracer" id="tracer">
+      <div class="tracer-top">
+        <label for="pick">Wire</label>
+        <select id="pick"></select>
+        <div class="chips" id="chips" role="group" aria-label="Show a group of wires"></div>
+      </div>
+      <div class="route" id="route"></div>
+      <p class="note" id="note"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-map">
+    <h2 id="t-map">Whole system</h2>
+    <p class="sub">Left: the three plugs you cut off the old board. Middle: the new parts they land on. Right: the ESP32-S3 pins. Dashed lines are wires you tape off.</p>
+    <div class="scroll"><svg id="diagram" viewBox="0 0 1000 760" role="img" aria-label="Wiring diagram from old plugs P2, P3 and P4 to the new boards and ESP32 pins"></svg></div>
+    <p class="hint">On a phone, swipe sideways to see the whole diagram.</p>
+  </section>
+
+  <section aria-labelledby="t-plugs">
+    <h2 id="t-plugs">The old plugs, pin by pin</h2>
+    <p class="sub">Clip a label like <span class="mono">P2-15</span> on each wire before cutting. Tick a wire once it's landed on its new terminal; ticks save in this browser only.</p>
+    <p class="progress" id="progress"></p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section aria-labelledby="t-chips">
+    <h2 id="t-chips">Chip pinouts</h2>
+    <p class="sub">Seen from above with the notch at the top. Pin 1 is top left, and numbers run down the left side and back up the right.</p>
+    <div class="dips" id="dips"></div>
+    <div class="terms">
+      <div class="term c-mot">
+        <h3>BTS7960 motor driver</h3>
+        <dl>
+          <dt>M+</dt><dd>P3-1 and P3-2 (hoop motor +)</dd>
+          <dt>M−</dt><dd>P3-3 and P3-4 (hoop motor −)</dd>
+          <dt>B+</dt><dd>+12V strip (18 AWG)</dd>
+          <dt>B−</dt><dd>GND strip (18 AWG)</dd>
+          <dt>VCC</dt><dd>5V</dd>
+          <dt>GND</dt><dd>GND strip</dd>
+          <dt>R_EN, L_EN</dt><dd>5V</dd>
+          <dt>RPWM</dt><dd>ESP32 GPIO 12</dd>
+          <dt>LPWM</dt><dd>ESP32 GPIO 13</dd>
+          <dt>R_IS, L_IS</dt><dd>Leave unconnected</dd>
+        </dl>
+      </div>
+      <div class="term c-snd">
+        <h3>DFPlayer Mini</h3>
+        <dl>
+          <dt>VCC</dt><dd>5V</dd>
+          <dt>GND</dt><dd>GND strip</dd>
+          <dt>RX</dt><dd>1kΩ resistor, then ESP32 GPIO 41</dd>
+          <dt>SPK1</dt><dd>P2-7 (speaker +)</dd>
+          <dt>SPK2</dt><dd>P2-10 (speaker −)</dd>
+          <dt>Card</dt><dd>microSD, 32GB or smaller, FAT32</dd>
+        </dl>
+      </div>
+      <div class="term c-in">
+        <h3>Optocoupler board</h3>
+        <dl>
+          <dt>Input COM</dt><dd>+12V strip (common anode / NPN setting)</dd>
+          <dt>IN1–IN8</dt><dd>Old input wires, see the plugs above</dd>
+          <dt>Output VCC</dt><dd>ESP32 3V3</dd>
+          <dt>Output GND</dt><dd>GND strip</dd>
+          <dt>OUT1–OUT8</dt><dd>GPIO 4, 5, 6, 7, 15, 16, 17, 18</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-power">
+    <h2 id="t-power">Power</h2>
+    <div class="chain"><span>Original power cord</span><i>→</i><span>Power switch (back of front cabinet)</span><i>→</i><span>Mean Well L / N / ground</span><i>→</i><span>V+ through 10A fuse</span><i>→</i><span>+12V strip</span></div>
+    <p class="warn"><b>Set the Mean Well's input switch to 115V before plugging in.</b> Have someone who has done mains wiring check the cord, switch and Mean Well connections.</p>
+    <div class="rails">
+      <div class="rail c-pwr">
+        <div class="src">+12V strip</div>
+        <ul>
+          <li>Harness +12V: P2-4, P2-5, P3-7, P4-5</li>
+          <li>BTS7960 B+</li>
+          <li>ULN2803 pin 10 (COM)</li>
+          <li>Optocoupler input COM</li>
+          <li>12V-to-5V converter input</li>
+        </ul>
+      </div>
+      <div class="rail" style="--c: var(--brand)">
+        <div class="src">5V (from the converter)</div>
+        <ul>
+          <li>ESP32 5V pin</li>
+          <li>DFPlayer VCC</li>
+          <li>74HCT245 pin 20 (VCC) and pin 1 (DIR)</li>
+          <li>BTS7960 VCC, R_EN, L_EN</li>
+        </ul>
+      </div>
+      <div class="rail c-in">
+        <div class="src">3.3V (ESP32 3V3 pin)</div>
+        <ul>
+          <li>Optocoupler output-side VCC</li>
+        </ul>
+      </div>
+      <div class="rail c-gnd">
+        <div class="src">GND strip, shared by everything</div>
+        <ul>
+          <li>Mean Well V−</li>
+          <li>Harness grounds: P2-6, P2-13, P3-10, P4-6</li>
+          <li>ESP32 GND, DFPlayer GND, converter GND</li>
+          <li>BTS7960 B− and GND</li>
+          <li>ULN2803 pin 9</li>
+          <li>74HCT245 pins 10, 19 and unused inputs 5–9</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-check">
+    <h2 id="t-check">Before you cut, and the first power-up</h2>
+    <div class="twocol">
+      <div class="list">
+        <h3>Check with a meter first</h3>
+        <ul>
+          <li><b>Every wire:</b> one probe on the plug pin, one on the part it should reach. The manual's scan is blurry.</li>
+          <li><b>P3-6 and P3-9:</b> probably the removed ball gate. Confirm, then tape off.</li>
+          <li><b>P4-3 "Ball buttons":</b> find where it goes. Leave it unconnected for now.</li>
+          <li><b>RE1, RE2, RE3:</b> with 12V on P3-7, turn the hoop by hand. 0V to 12V, or 0V to floating, is fine. 0V to 5V means the optocoupler input needs a different setup; see docs/hardware/wiring.md.</li>
+          <li><b>Start lamp:</b> one side should already get +12V from the harness.</li>
+          <li><b>Other plugs:</b> photograph any connector on the old board that isn't P2, P3 or P4 (power, rotating light, basketball lights).</li>
+        </ul>
+      </div>
+      <div class="list">
+        <h3>Bring it up one part at a time</h3>
+        <ol>
+          <li>Power only: check 12V, 5V and 3.3V with a meter. Nothing gets hot.</li>
+          <li>Inputs: coins, Start button, basket sensor and hoop position show up in the test screen.</li>
+          <li>Hoop motor: slow speed first, then check the clutch still slips by hand.</li>
+          <li>Tickets: dispenser, ticket sense and the meters.</li>
+          <li>Display: score and hourglass.</li>
+          <li>Sound: speaker test, then the game.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <footer>Pinouts from the ICE Mini Dunxx service manual (ICEDOC MD9001, Rev A, 2003), page 19. Parts from docs/hardware/bill-of-materials.md.</footer>
+</main>
+
+<script>
+const S = {
+  coin1:['in','Coin 1','Optocoupler IN1','comes out on OUT1','GPIO 4','The coin switch closes to ground each time a coin drops.'],
+  coin2:['in','Coin 2','Optocoupler IN2','comes out on OUT2','GPIO 5','Second coin chute. Standard games leave it unused; wire it anyway.'],
+  start:['in','Start button','Optocoupler IN3','comes out on OUT3','GPIO 6','The big basketball Start button.'],
+  tixsense:['in','Ticket sense','Optocoupler IN4','comes out on OUT4','GPIO 7','Pulses once for each ticket the dispenser pushes out.'],
+  basket:['in','Basket sense','Optocoupler IN5','comes out on OUT5','GPIO 15','The light beam inside the hoop. It changes when a ball drops through.'],
+  re1:['in','Hoop position RE1','Optocoupler IN6','comes out on OUT6','GPIO 16','One of three signals from the striped-decal sensor behind the backboard. Measure its voltage before connecting.'],
+  re2:['in','Hoop position RE2','Optocoupler IN7','comes out on OUT7','GPIO 17','Second hoop-position signal. Measure its voltage before connecting.'],
+  re3:['in','Hoop position RE3','Optocoupler IN8','comes out on OUT8','GPIO 18','Third hoop-position signal. Measure its voltage before connecting.'],
+  startlamp:['out','Start lamp','ULN2803 pin 18','OUT1, switched by pin 1','GPIO 8','Lights the Start button. The lamp’s other side should already get +12V from the harness.'],
+  tixmotor:['out','Ticket motor','ULN2803 pin 17','OUT2, switched by pin 2','GPIO 9','Runs the ticket dispenser motor.'],
+  tixcount:['out','Ticket meter','ULN2803 pin 16','OUT3, switched by pin 3','GPIO 10','Clicks the ticket counter once per ticket.'],
+  coincount:['out','Coin meter','ULN2803 pin 15','OUT4, switched by pin 4','GPIO 11','Clicks the coin counter once per coin.'],
+  motp:['mot','Hoop motor +','BTS7960 M+','both P3-1 and P3-2 go here','GPIO 12 → RPWM','Turns the hoop one way. Put both + wires under the M+ screw.'],
+  motn:['mot','Hoop motor −','BTS7960 M−','both P3-3 and P3-4 go here','GPIO 13 → LPWM','Turns the hoop the other way. Put both − wires under the M− screw.'],
+  data:['disp','Display data','74HCT245 pin 18','B1, fed from A1 (pin 2)','GPIO 21','Score and hourglass data, raised from 3.3V to the 5V the display expects.'],
+  clock:['disp','Display clock','74HCT245 pin 17','B2, fed from A2 (pin 3)','GPIO 39','Clock for the display driver chips.'],
+  enable:['disp','Display enable','74HCT245 pin 16','B3, fed from A3 (pin 4)','GPIO 40','Tells the display to show the new data.'],
+  spk1:['snd','Speaker +','DFPlayer SPK1','original speaker','GPIO 41 → 1kΩ → RX','The ESP32 sends “play track” commands to the DFPlayer on GPIO 41.'],
+  spk2:['snd','Speaker −','DFPlayer SPK2','original speaker','none','Never connect either speaker wire to ground.'],
+  p12:['pwr','+12V','+12V strip','fed by the Mean Well through the 10A fuse','none','Powers the coin door, sensors and display. Four harness wires land here.'],
+  gnd:['gnd','Ground','GND strip','shared by every board','none','One common ground for everything, including the ESP32.'],
+  gate:['off','Old ball gate','Tape off','not connected','none','Probably the removed ball gate. Confirm with a meter, then tape both ends.'],
+  bb:['off','“Ball buttons”','Leave unconnected','until you know what it does','none','The diagram labels this BALL BUTTONS. Trace it with a meter before connecting anything.'],
+  key:['off','Key (no wire)','Nothing','this slot has no pin','none','The empty slot that keys the plug.']
+};
+const CATS = [['in','Inputs'],['out','Outputs'],['mot','Hoop motor'],['disp','Display'],['snd','Sound'],['pwr','+12V'],['gnd','Ground'],['off','Not used']];
+const CONN = [
+  {id:'P2', name:'Coin door', pins:[[1,'Ticket counter −','tixcount'],[2,'Coin counter −','coincount'],[3,'Start lamp','startlamp'],[4,'+12V','p12'],[5,'+12V','p12'],[6,'Ground','gnd'],[7,'Speaker +','spk1'],[8,'Key (no wire)','key'],[9,'Ticket sense','tixsense'],[10,'Speaker −','spk2'],[11,'Ticket motor','tixmotor'],[12,'Start button','start'],[13,'Ground','gnd'],[14,'Coin 2','coin2'],[15,'Coin 1','coin1']]},
+  {id:'P3', name:'Basket / hoop', pins:[[1,'Hoop motor +','motp'],[2,'Hoop motor +','motp'],[3,'Hoop motor −','motn'],[4,'Hoop motor −','motn'],[5,'Basket sense','basket'],[6,'Old ball gate (verify)','gate'],[7,'+12V','p12'],[8,'Position RE1','re1'],[9,'Old ball gate (verify)','gate'],[10,'Ground','gnd'],[11,'Position RE2','re2'],[12,'Position RE3','re3']]},
+  {id:'P4', name:'Display', pins:[[1,'Data','data'],[2,'Enable','enable'],[3,'Ball buttons (verify)','bb'],[4,'Clock','clock'],[5,'+12V','p12'],[6,'Ground','gnd']]}
+];
+const MODS = [
+  {name:'Optocoupler board', sub:'12V in, 3.3V out', cat:'in', rows:[['coin1','IN1','OUT1',4],['coin2','IN2','OUT2',5],['start','IN3','OUT3',6],['tixsense','IN4','OUT4',7],['basket','IN5','OUT5',15],['re1','IN6','OUT6',16],['re2','IN7','OUT7',17],['re3','IN8','OUT8',18]]},
+  {name:'ULN2803', sub:'switches 12V loads', cat:'out', rows:[['startlamp','pin 18 OUT1','pin 1 IN1',8],['tixmotor','pin 17 OUT2','pin 2 IN2',9],['tixcount','pin 16 OUT3','pin 3 IN3',10],['coincount','pin 15 OUT4','pin 4 IN4',11]]},
+  {name:'BTS7960', sub:'hoop motor driver', cat:'mot', rows:[['motp','M+','RPWM',12],['motn','M−','LPWM',13]]},
+  {name:'74HCT245', sub:'3.3V up to 5V', cat:'disp', rows:[['data','pin 18 B1','pin 2 A1',21],['clock','pin 17 B2','pin 3 A2',39],['enable','pin 16 B3','pin 4 A3',40]]},
+  {name:'DFPlayer Mini', sub:'sound', cat:'snd', rows:[['spk1','SPK1','RX via 1kΩ',41],['spk2','SPK2','',null]]},
+  {name:'Barrier strip', sub:'shared power', cat:'pwr', rows:[['p12','+12V','',null],['gnd','GND','',null]]},
+  {name:'Tape off', sub:'not connected', cat:'off', rows:[['gate','Old ball gate','',null],['bb','Ball buttons?','',null]]}
+];
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const sigCat = k => (S[k] || S.key)[0];
+const pinsOf = k => CONN.flatMap(c => c.pins.filter(p => p[2] === k).map(p => c.id + '-' + p[0]));
+
+function buildDiagram() {
+  const R = 18; let wires = '', boxes = '';
+  const pinY = {}, rowY = {};
+  let y = 14;
+  for (const c of CONN) {
+    const h = 32 + c.pins.length * R;
+    boxes += `<rect x="10" y="${y}" width="196" height="${h}" rx="9" class="box"/><text x="22" y="${y + 21}" class="h">${c.id} · ${esc(c.name.toUpperCase())}</text>`;
+    let yy = y + 32 + R / 2;
+    for (const [n, label, sig] of c.pins) {
+      const cat = sigCat(sig);
+      boxes += `<g class="pin c-${cat}" data-sig="${sig}" tabindex="0"><rect x="14" y="${yy - 8}" width="188" height="16" rx="4" fill="transparent"/><text x="28" y="${yy + 4}" class="pn" text-anchor="middle">${n}</text><text x="42" y="${yy + 4}">${esc(label)}</text>${sig !== 'key' ? `<circle cx="202" cy="${yy}" r="3.6" class="dot"/>` : ''}</g>`;
+      pinY[c.id + '-' + n] = { y: yy, sig };
+      yy += R;
+    }
+    y += h + 20;
+  }
+  y = 14; const espRows = [];
+  for (const m of MODS) {
+    const h = 32 + m.rows.length * R;
+    boxes += `<g class="c-${m.cat}"><rect x="400" y="${y}" width="220" height="${h}" rx="9" class="mod"/><text x="412" y="${y + 21}" class="h">${esc(m.name.toUpperCase())}</text></g>`;
+    let yy = y + 32 + R / 2;
+    for (const [sig, l, r, g] of m.rows) {
+      const cat = sigCat(sig);
+      boxes += `<g class="c-${cat}" data-sig="${sig}" tabindex="0"><rect x="404" y="${yy - 8}" width="212" height="16" rx="4" fill="transparent"/><circle cx="400" cy="${yy}" r="3.6" class="dot"/><text x="412" y="${yy + 4}" class="mono">${esc(l)}</text>${r ? `<text x="608" y="${yy + 4}" text-anchor="end" class="s">${esc(r)}</text>` : ''}${g !== null ? `<circle cx="620" cy="${yy}" r="3.6" class="dot"/>` : ''}</g>`;
+      rowY[sig] = yy;
+      if (g !== null) espRows.push({ y: yy, g, sig, cat });
+      yy += R;
+    }
+    y += h + 14;
+  }
+  for (const key in pinY) {
+    const { y: y1, sig } = pinY[key];
+    if (sig === 'key' || rowY[sig] === undefined) continue;
+    const y2 = rowY[sig], cat = sigCat(sig);
+    wires += `<path class="wire c-${cat}${cat === 'off' ? ' off' : ''}" data-sig="${sig}" d="M206 ${y1} C 300 ${y1}, 306 ${y2}, 400 ${y2}"/>`;
+  }
+  const top = 14, bottom = espRows[espRows.length - 1].y + 22;
+  boxes += `<rect x="790" y="${top}" width="196" height="${bottom - top}" rx="12" class="esp"/><text x="804" y="${top + 21}" class="h">ESP32-S3</text>`;
+  for (const r of espRows) {
+    wires += `<path class="wire c-${r.cat}" data-sig="${r.sig}" d="M620 ${r.y} H 790"/>`;
+    boxes += `<g class="c-${r.cat}" data-sig="${r.sig}" tabindex="0"><circle cx="790" cy="${r.y}" r="3.6" class="dot"/><text x="804" y="${r.y + 4}" class="gp">GPIO ${r.g}</text><text x="976" y="${r.y + 4}" class="s" text-anchor="end">${esc(S[r.sig][1])}</text></g>`;
+  }
+  ['DevKitC-1 on Freenove breakout','Also on the ESP32:', '5V pin ← 5V converter', '3V3 → optocoupler outputs', 'GND → GND strip'].forEach((t, i) => {
+    boxes += `<text x="796" y="${bottom + 22 + i * 15}" class="s">${esc(t)}</text>`;
+  });
+  document.getElementById('diagram').innerHTML = `<g>${wires}</g><g>${boxes}</g>`;
+}
+
+let done = {};
+try { done = JSON.parse(localStorage.getItem('mdx-landed') || '{}') || {}; } catch (e) { done = {}; }
+function saveDone() { try { localStorage.setItem('mdx-landed', JSON.stringify(done)); } catch (e) {} }
+
+function buildCards() {
+  const el = document.getElementById('cards');
+  el.innerHTML = CONN.map(c => `<article class="card"><header><h3>${c.id} · ${esc(c.name)}</h3><span class="mono">${c.pins.length} pins</span></header><ul class="pins">${
+    c.pins.map(([n, label, sig]) => {
+      const s = S[sig] || S.key, id = `land-${c.id}-${n}`;
+      const to = sig === 'key' ? 'No wire' : `${s[2]}${s[4] !== 'none' ? ' · ' + s[4] : ''}`;
+      return `<li class="c-${s[0]}" data-sig="${sig}"><span class="n">${n}</span><button class="sig" type="button" data-sig="${sig}"><span class="what">${esc(label)}</span><span class="to">→ ${esc(to)}</span></button>${sig === 'key' ? '<span></span>' : `<input type="checkbox" id="${id}" aria-label="${c.id}-${n} landed" ${done[id] ? 'checked' : ''}>`}</li>`;
+    }).join('')}</ul></article>`).join('');
+  el.addEventListener('change', e => { if (e.target.type === 'checkbox') { done[e.target.id] = e.target.checked; saveDone(); progress(); } });
+  progress();
+}
+function progress() {
+  const boxes = [...document.querySelectorAll('#cards input[type=checkbox]')];
+  const n = boxes.filter(b => b.checked).length;
+  document.getElementById('progress').textContent = `${n} of ${boxes.length} wires landed`;
+}
+
+function dip(title, cat, n, pins) {
+  const half = n / 2, pitch = 24, top = 30, bx = 175, bw = 110, h = half * pitch + 16, W = 470, H = top + h + 16;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)} pinout">`;
+  s += `<rect x="${bx}" y="${top}" width="${bw}" height="${h}" rx="6" class="body"/><circle cx="${bx + bw / 2}" cy="${top}" r="9" style="fill: var(--panel)"/>`;
+  s += `<text x="${bx + bw / 2}" y="${top + h / 2 + 5}" text-anchor="middle" class="chipname" transform="rotate(-90 ${bx + bw / 2} ${top + h / 2})">${esc(title)}</text>`;
+  for (let i = 0; i < n; i++) {
+    const left = i < half, num = i + 1;
+    const row = left ? i : (n - 1 - i);
+    const y = top + 8 + row * pitch + pitch / 2;
+    const [label, c] = pins[num] || ['', 'off'];
+    const cls = c === 'off' ? 'unused' : 'lbl';
+    if (left) {
+      s += `<g class="c-${c}"><rect x="${bx - 12}" y="${y - 4}" width="12" height="8" class="leg"/><text x="${bx + 8}" y="${y + 4}" class="num">${num}</text><text x="${bx - 18}" y="${y + 4}" text-anchor="end" class="${cls}">${esc(label)}</text></g>`;
+    } else {
+      s += `<g class="c-${c}"><rect x="${bx + bw}" y="${y - 4}" width="12" height="8" class="leg"/><text x="${bx + bw - 8}" y="${y + 4}" text-anchor="end" class="num">${num}</text><text x="${bx + bw + 18}" y="${y + 4}" class="${cls}">${esc(label)}</text></g>`;
+    }
+  }
+  return s + '</svg>';
+}
+function buildDips() {
+  const uln = {1:['IN1 ← GPIO 8','out'],2:['IN2 ← GPIO 9','out'],3:['IN3 ← GPIO 10','out'],4:['IN4 ← GPIO 11','out'],5:['IN5 spare','off'],6:['IN6 spare','off'],7:['IN7 spare','off'],8:['IN8 spare','off'],9:['GND','gnd'],10:['COM → +12V','pwr'],11:['OUT8 spare','off'],12:['OUT7 spare','off'],13:['OUT6 spare','off'],14:['OUT5 spare','off'],15:['→ P2-2 coin meter','out'],16:['→ P2-1 ticket meter','out'],17:['→ P2-11 ticket motor','out'],18:['→ P2-3 start lamp','out']};
+  const hct = {1:['DIR → 5V','pwr'],2:['A1 ← GPIO 21','disp'],3:['A2 ← GPIO 39','disp'],4:['A3 ← GPIO 40','disp'],5:['A4 → GND','gnd'],6:['A5 → GND','gnd'],7:['A6 → GND','gnd'],8:['A7 → GND','gnd'],9:['A8 → GND','gnd'],10:['GND','gnd'],11:['B8 unused','off'],12:['B7 unused','off'],13:['B6 unused','off'],14:['B5 unused','off'],15:['B4 unused','off'],16:['→ P4-2 enable','disp'],17:['→ P4-4 clock','disp'],18:['→ P4-1 data','disp'],19:['OE → GND','gnd'],20:['VCC → 5V','pwr']};
+  document.getElementById('dips').innerHTML =
+    `<div class="dip"><h3>ULN2803 · lamp, ticket and meter driver</h3>${dip('ULN2803', 'out', 18, uln)}<p class="sub">Each output pulls its wire to ground. The lamp, motor or meter already gets +12V on its other side.</p></div>` +
+    `<div class="dip"><h3>74HCT245 · display signal booster</h3>${dip('74HCT245', 'disp', 20, hct)}<p class="sub">Raises the ESP32's 3.3V signals to the 5V the display board expects.</p></div>`;
+}
+
+let current = null;
+function select(sig, catFilter) {
+  const diagram = document.getElementById('diagram');
+  const hits = catFilter ? Object.keys(S).filter(k => S[k][0] === catFilter) : [sig];
+  document.querySelectorAll('.hit').forEach(e => e.classList.remove('hit'));
+  diagram.classList.add('tracing');
+  hits.forEach(k => document.querySelectorAll(`[data-sig="${k}"]`).forEach(e => { e.classList.add('hit'); }));
+  document.querySelectorAll('#chips .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.cat === catFilter)));
+  if (catFilter) { renderRoute(null, catFilter); return; }
+  current = sig;
+  document.getElementById('pick').value = sig;
+  renderRoute(sig);
+}
+function renderRoute(sig, cat) {
+  const tr = document.getElementById('tracer'), route = document.getElementById('route'), note = document.getElementById('note');
+  tr.className = 'tracer c-' + (sig ? S[sig][0] : cat);
+  if (!sig) {
+    const label = CATS.find(c => c[0] === cat)[1];
+    const list = Object.keys(S).filter(k => S[k][0] === cat && k !== 'key');
+    route.innerHTML = `<div class="hop" style="grid-column: 1 / -1"><span class="k">Showing group</span><b>${esc(label)}</b><small>${list.map(k => esc(S[k][1]) + ' (' + pinsOf(k).join(', ') + ')').join(' · ')}</small></div>`;
+    note.textContent = 'Tap a single wire in the diagram or the plug cards to trace just that one.';
+    return;
+  }
+  const s = S[sig], pins = pinsOf(sig);
+  const plugNames = { P2: 'Coin door plug', P3: 'Basket plug', P4: 'Display plug' };
+  const plug = [...new Set(pins.map(p => plugNames[p.split('-')[0]]))].join(', ');
+  route.innerHTML =
+    `<div class="hop"><span class="k">Old plug</span><b>${esc(pins.join(', ') || 'none')}</b><small>${esc(plug || 'not on a plug')}</small></div><div class="arrow" aria-hidden="true"></div>` +
+    `<div class="hop"><span class="k">New board</span><b>${esc(s[2])}</b><small>${esc(s[3])}</small></div><div class="arrow" aria-hidden="true"></div>` +
+    `<div class="hop"><span class="k">ESP32-S3</span><b>${esc(s[4] === 'none' ? 'No pin' : s[4])}</b><small>${esc(s[1])}</small></div>`;
+  note.textContent = s[5];
+}
+
+function init() {
+  buildDiagram(); buildCards(); buildDips();
+  const pick = document.getElementById('pick');
+  pick.innerHTML = CATS.map(([c, label]) => `<optgroup label="${esc(label)}">${Object.keys(S).filter(k => S[k][0] === c && k !== 'key').map(k => `<option value="${k}">${esc(S[k][1])} (${pinsOf(k).join(', ')})</option>`).join('')}</optgroup>`).join('');
+  pick.addEventListener('change', () => select(pick.value));
+  document.getElementById('chips').innerHTML = CATS.map(([c, label]) => `<button type="button" class="chip c-${c}" data-cat="${c}" aria-pressed="false">${esc(label)}</button>`).join('');
+  document.getElementById('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) select(null, b.dataset.cat); });
+  document.addEventListener('click', e => {
+    if (e.target.closest('input')) return;
+    const t = e.target.closest('#diagram [data-sig], #cards button.sig');
+    if (t && t.dataset.sig !== 'key') select(t.dataset.sig);
+  });
+  document.getElementById('diagram').addEventListener('keydown', e => {
+    const t = e.target.closest('[data-sig]');
+    if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (t.dataset.sig !== 'key') select(t.dataset.sig); }
+  });
+  select('coin1');
+}
+init();
+</script>
+</body>
+</html>

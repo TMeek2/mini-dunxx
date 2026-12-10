@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Mini Dunxx">
+  <defs>
+    <linearGradient id="cab" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9b4dff"/>
+      <stop offset="1" stop-color="#5a22a8"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#cab)"/>
+  <rect x="4" y="100" width="30" height="8" fill="#3df58a"/>
+  <rect x="34" y="100" width="30" height="8" fill="#ff8a1c"/>
+  <rect x="64" y="100" width="30" height="8" fill="#ff3da8"/>
+  <rect x="94" y="100" width="30" height="8" fill="#ffd21f"/>
+  <rect x="34" y="18" width="60" height="38" rx="6" fill="#f8f1ff" fill-opacity=".15" stroke="#f8f1ff" stroke-width="4"/>
+  <rect x="52" y="34" width="24" height="18" rx="2" fill="none" stroke="#ff3da8" stroke-width="3.5"/>
+  <circle cx="64" cy="74" r="20" fill="#ff8a1c" stroke="#13061f" stroke-width="3"/>
+  <path d="M44 74h40M64 54v40M51 59c7 5 7 25 0 30M77 59c-7 5-7 25 0 30" fill="none" stroke="#13061f" stroke-width="2.6"/>
+  <ellipse cx="64" cy="56" rx="17" ry="4.5" fill="none" stroke="#ff8a1c" stroke-width="4"/>
+</svg>
