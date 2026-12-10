@@ -118,10 +118,10 @@ test('test mode pauses the game and jogs the hoop', () => {
   run(150);
   assert.ok(pos !== before, 'hoop did not move while jogging');
   sim.send({ cmd: 'jog', speed: 0 });
-  run(200);
+  run(80);
   const stopped = pos;
-  run(500);
-  assert.equal(pos, stopped, 'hoop kept moving after jog 0');
+  run(80);
+  assert.equal(pos, stopped, 'hoop kept moving after jog 0, before the 300 ms timeout could stop it');
 });
 
 test('jog stops on its own when commands stop arriving', () => {
