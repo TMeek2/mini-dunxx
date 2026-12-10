@@ -3,55 +3,55 @@
 | File | Size | Use |
 |---|---|---|
 | `hero.jpg` | 1600 × 800 | README banner |
-| `social-preview.jpg` | 1280 × 640 | GitHub social preview (Settings → General → Social preview) |
-| `mark.png` | 1024 × 1024, transparent | Logo mark |
-| `mark-512.png`, `mark-180.png` | | Avatars and touch icons |
-| `mark-32.png` | 32 × 32 | Favicon. Uses the solid-net version of the mark, which stays clear at tiny sizes; the control page and wiring map embed it |
-| `mascot.png` | 512 × 512, transparent | Sticker for docs, issues and posts |
-| `../../docs/images/workbench.jpg` | 1248 × 832 | Build log illustration |
+| `social-preview.jpg` | 1280 × 640 | GitHub social preview (Settings → General → Social preview) and the `og:image` for the web pages |
+| `flyer.jpg` | 1200 × 800 | Posts and announcements, styled as a 1990s sales flyer |
+| `mark.png` | 1024 × 1024, transparent | Logo mark: a die-cut cabinet decal |
+| `mark-512.png` | 512 × 512, transparent | Avatars |
+| `mark-180.png` | 180 × 180, opaque | Touch icon, on the cabinet's lavender |
+| `mark-32.png` | 32 × 32, transparent | Favicon. The control page and wiring map embed these exact bytes |
+| `token.png` | 512 × 512, transparent | Secondary mark: a brass play token |
+| `../../docs/images/workbench.jpg` | 1200 × 800 | Build log illustration |
+
+![The 1990s-style flyer: the cabinet on the left, the title on a yellow starburst on the right](flyer.jpg)
 
 ## How they were made
 
 The artwork was made with AI image models in December 2026, then picked, edited and cropped by hand:
 
-- **Hero:** GPT Image 2. Generated, then edited in place to add the circuit-trace details.
-- **Mark, mascot, workbench:** Nano Banana 3. Generated, then simplified over two more rounds of edits so the mark reads at 32 px.
+- **Hero, flyer, mark, token, workbench:** GPT Image 2.
+- **Comparison set:** Nano Banana 3 got the same brief for every asset; GPT Image 2's results won each time.
 
-Both models got the same brief, and the best result for each asset was kept. Small refinements were made by editing the chosen image rather than re-rolling, which keeps the style consistent.
+Every refinement was an edit of the chosen image ("change only X; keep everything else the same") rather than a re-roll, which keeps the style consistent. The hero's tagline, the flyer's basketballs and the workbench's parts were all fixed that way.
 
 ## Brief
 
 Reuse this when making new art for the project so it stays consistent.
 
-**Mood.** Saturday-morning family fun center at night. Joyful, loud and chunky, but crafted, like modern indie game key art with an electronics wink.
+**Idea.** The machine itself, as it looked in a family fun center around 2003. The art borrows the real cabinet's look, not its logo: make original lettering in the same spirit and never trace the manufacturer's artwork.
+
+**Look of the real cabinet.**
+- lavender laminate sides, a hot magenta wire cage with a peaked roof, chrome edge trim
+- bouncy, chunky lowercase black lettering, each letter at a different height, red ball dots over the i's
+- cut-paper shapes with thin black outlines: a cobalt blue swoosh, lemon yellow bars, lime green blobs, red dots, magenta fans
+- a red seven-segment score display, an hourglass timer, small tilted yellow labels in lowercase slab type
+- a tray of worn orange rubber mini basketballs
 
 **Palette.**
 
 | Role | Colors |
 |---|---|
-| Purples | `#13061F`, `#2A0F52`, `#6A2BBF`, `#9B4DFF` |
-| Accents | lime `#3DF58A`, orange `#FF8A1C`, hot pink `#FF3DA8`, yellow `#FFD21F`, cyan `#3EE0FF` (sparingly) |
-| Outline | `#13061F` |
-| Highlight | `#F8F1FF` |
+| Cabinet | lavender `#A57FD8`, cage magenta `#E0198A` |
+| Shapes | cobalt `#1F4FC8`, lemon `#FFE02A`, lime `#A6E22E`, red `#E8231F` |
+| Lettering | black `#111111` |
 
-**Type.** Chunky, blocky all-caps display lettering like [Bungee](https://fonts.google.com/specimen/Bungee), with a thick dark outline and a solid offset shadow. The control page uses Bungee itself.
+**Make it look real, not generated.**
+- Describe a real object and how it was made: a screen-printed decal on laminate, a scanned flyer printed on coated paper, a die-cut vinyl sticker.
+- Name a film stock (Kodak Gold 400) and add wear: scuffs, lifted sticker edges, slight misregistration, halftone dots.
+- Leave out quality buzzwords ("8k", "masterpiece") and glossy 3D, chrome, synthwave or vector looks.
 
-**Motifs.**
-- the four-color stripe from the real cabinet (lime, orange, pink, yellow)
-- a hoop sliding sideways on a rail, with speed lines
-- seven-segment LED digits
-- paper tickets
-- circuit traces on the ball
+**Text.** Use only these words: "mini dunxx", "OLD BODY, NEW BRAIN", "score", "time", "88", "md". Put each in quotes and say "exactly once, verbatim". Anything else the model writes on its own (background signs, sticker text) comes out as gibberish, so ask for it to have no letters.
 
-**Avoid.**
-- real brand logos and trademarks
-- generic stock clip art
-- extra or garbled text
-- detail that turns to mush at small sizes
-
-**Prompting tips that worked.**
-- Write the prompt as scene, subject, details, constraints, intended use.
-- Give exact hex colors.
-- Put any text in quotes and say "render exactly once, verbatim".
-- For a logo, cap it at a handful of flat shapes, then check it at 32 px.
-- To refine, pass the chosen image back in and say "change only X; keep everything else the same".
+**Check before you keep it.**
+- Zoom in on repeated objects: basketball seams, cage wires, LED segments.
+- Look for fake text anywhere in the frame.
+- Shrink the mark to 32 px on white and on `#0d1117`.

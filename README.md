@@ -1,10 +1,10 @@
-<p align="center"><img src="assets/brand/hero.jpg" width="100%" alt="Mini Dunxx: ESP32 arcade revival. Key art of a purple kids' arcade basketball cabinet with a hoop sliding on its rail, a glowing 88 on the scoreboard, and tickets and confetti flying."></p>
+<p align="center"><img src="assets/brand/hero.jpg" width="100%" alt="Mini Dunxx: old body, new brain. The score panel of a lavender kids' basketball arcade cabinet, with a red LED score display, an hourglass timer, 90s cut-paper shapes and a tray of worn mini basketballs."></p>
+
+<h1 align="center">Mini Dunxx</h1>
 
 <p align="center">Bring a 2000s kids' basketball arcade machine back to life with an ESP32-S3.<br>Keep the cabinet, hoop, display, coin door and ticket dispenser. Replace the dead main board. Write your own games.</p>
 
 <p align="center"><a href="https://tmeek2.github.io/mini-dunxx/web/">Try the control page</a> · <a href="https://tmeek2.github.io/mini-dunxx/docs/hardware/wiring-map.html">Wiring map</a> · <a href="docs/build-log/">Build log</a></p>
-
-![The control page in demo mode: scoreboard, hoop radar and play-by-play](docs/images/control-page.jpg)
 
 ## What this is
 
@@ -17,6 +17,8 @@ You get:
 - **A hoop motor upgrade** for worn, grinding gearmotors.
 - **Dunxx HQ**, an animated control page the ESP32 serves on your Wi-Fi. It has a live scoreboard, a hoop radar, a curve editor for the hoop's speed, a top-10 board with arcade initials, a test bench and a full-screen scoreboard for a TV. It runs a demo machine when no cabinet is connected, so you can [try it now](https://tmeek2.github.io/mini-dunxx/web/).
 - **Firmware** that runs the game. This is the next step and isn't written yet.
+
+![The control page in demo mode: scoreboard, hoop radar and play-by-play](docs/images/control-page.jpg)
 
 ## Status
 
@@ -49,14 +51,16 @@ The approach works for most redemption games with a dead board. Their parts are 
 | [docs/](docs/) | Safety, hardware guides, machine profiles, build log |
 | [web/](web/) | The control page (one HTML file), its protocol, and tests |
 | [firmware/](firmware/) | ESP32-S3 firmware (planned) |
-| [assets/](assets/) | Logo, banner, mascot and the art brief ([brand README](assets/brand/README.md)) |
+| [assets/](assets/) | Logo, banner, flyer and the art brief ([brand README](assets/brand/README.md)) |
 | [AGENTS.md](AGENTS.md) | How AI coding agents should work in this repo |
 
 ## Contributing
 
-<img align="right" src="assets/brand/mascot.png" width="128" alt="The Mini Dunxx mascot: a smiling basketball with an LED face, dunking through a sliding hoop.">
+<img align="right" src="assets/brand/token.png" width="128" alt="A worn brass arcade token stamped MINI DUNXX, GOOD FOR ONE PLAY, with a basketball dropping into a hoop.">
 
 Machine profiles, firmware, photos and corrections are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). This repo ships with the [pstack](https://github.com/cursor/plugins/tree/main/pstack) and [tstack](https://github.com/t3dotgg/tstack) agent skills, so Claude Code and Codex follow the same review-and-prove workflow the maintainers use.
+
+<br clear="right">
 
 ## License
 

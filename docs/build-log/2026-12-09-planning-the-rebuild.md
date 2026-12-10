@@ -2,7 +2,7 @@
 
 We picked up a used ICE Mini Dunxx with a failing main board. The ball gate was already gone, and the hoop motor grinds.
 
-![The controller parts laid out on a cutting mat: ESP32 board, optocoupler board, motor driver, MP3 module, power supply, chips, wires, a mini basketball, a multimeter and tickets.](../images/workbench.jpg)
+![The controller parts laid out on cosmic arcade carpet: ESP32-S3 board, optocoupler board, BTS7960 motor driver, DFPlayer MP3 module, power supply, chips, wires, a mini basketball, a multimeter, tokens and a strip of tickets.](../images/workbench.jpg)
 
 ## What it is
 
