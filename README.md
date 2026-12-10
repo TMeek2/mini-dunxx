@@ -1,12 +1,10 @@
-<p align="center"><img src="assets/logo.svg" width="112" alt="Mini Dunxx logo: a basketball on a purple cabinet"></p>
+<p align="center"><img src="assets/brand/hero.jpg" width="100%" alt="Mini Dunxx: old body, new brain. The score panel of a lavender kids' basketball arcade cabinet, with a red LED score display, an hourglass timer, 90s cut-paper shapes and a tray of worn mini basketballs."></p>
 
 <h1 align="center">Mini Dunxx</h1>
 
 <p align="center">Bring a 2000s kids' basketball arcade machine back to life with an ESP32-S3.<br>Keep the cabinet, hoop, display, coin door and ticket dispenser. Replace the dead main board. Write your own games.</p>
 
 <p align="center"><a href="https://tmeek2.github.io/mini-dunxx/web/">Try the control page</a> · <a href="https://tmeek2.github.io/mini-dunxx/docs/hardware/wiring-map.html">Wiring map</a> · <a href="docs/build-log/">Build log</a></p>
-
-![The control page in demo mode: scoreboard, hoop radar and play-by-play](docs/images/control-page.jpg)
 
 ## What this is
 
@@ -19,6 +17,8 @@ You get:
 - **A hoop motor upgrade** for worn, grinding gearmotors.
 - **Dunxx HQ**, an animated control page the ESP32 serves on your Wi-Fi. It has a live scoreboard, a hoop radar, a curve editor for the hoop's speed, a top-10 board with arcade initials, a test bench and a full-screen scoreboard for a TV. It runs a demo machine when no cabinet is connected, so you can [try it now](https://tmeek2.github.io/mini-dunxx/web/).
 - **Firmware** that runs the game. This is the next step and isn't written yet.
+
+![The control page in demo mode: scoreboard, hoop radar and play-by-play](docs/images/control-page.jpg)
 
 ## Status
 
@@ -51,15 +51,19 @@ The approach works for most redemption games with a dead board. Their parts are 
 | [docs/](docs/) | Safety, hardware guides, machine profiles, build log |
 | [web/](web/) | The control page (one HTML file), its protocol, and tests |
 | [firmware/](firmware/) | ESP32-S3 firmware (planned) |
-| [assets/](assets/) | Logo and artwork |
+| [assets/](assets/) | Logo, banner, flyer and the art brief ([brand README](assets/brand/README.md)) |
 | [AGENTS.md](AGENTS.md) | How AI coding agents should work in this repo |
 
 ## Contributing
 
+<img align="right" src="assets/brand/token.png" width="128" alt="A worn brass arcade token stamped MINI DUNXX, GOOD FOR ONE PLAY, with a basketball dropping into a hoop.">
+
 Machine profiles, firmware, photos and corrections are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). This repo ships with the [pstack](https://github.com/cursor/plugins/tree/main/pstack) and [tstack](https://github.com/t3dotgg/tstack) agent skills, so Claude Code and Codex follow the same review-and-prove workflow the maintainers use.
+
+<br clear="right">
 
 ## License
 
-Code (the control page, firmware, scripts and tests) is under the [MIT License](LICENSE). Docs, diagrams, photos and artwork are under [CC BY 4.0](LICENSE-docs). The vendored tstack skills in `.claude/skills/` keep their own [MIT license](.claude/skills/LICENSE-tstack).
+Code (the control page, firmware, scripts and tests) is under the [MIT License](LICENSE). Docs, diagrams, photos and artwork are under [CC BY 4.0](LICENSE-docs). The artwork in `assets/brand/` and the workbench illustration in `docs/images/` were made with AI image tools and edited by hand; the [brand README](assets/brand/README.md) has the brief and the tools used. The vendored tstack skills in `.claude/skills/` keep their own [MIT license](.claude/skills/LICENSE-tstack).
 
 This is a fan project. It isn't affiliated with or endorsed by Innovative Concepts in Entertainment (ICE), Betson, or Multi Products. "Mini Dunxx" and other product names belong to their owners and are used here only to say which machine the project fits. Service manuals and datasheets aren't copied here; the docs link to where their owners publish them.
