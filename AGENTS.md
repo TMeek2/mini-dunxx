@@ -32,6 +32,16 @@ When to use which:
 | Filing a PR | `file-pr` (tstack) |
 | Watching CI and review bots | `babysit-pr` (tstack) |
 
+## Review models
+
+`council` and `sol-loop` pick "the latest" model from each provider unless told otherwise. In this repo, use:
+
+- **OpenAI seat and sol-loop:** GPT-6.1 Sol. Newer 6.2 Sol models report many plausible but unproven findings, and small changes balloon chasing them.
+- **Google seat:** Gemini through Google's own CLI or an API key. Never through a shared or pooled subscription login.
+- **Anthropic seat:** the latest Claude Opus.
+
+If a seat isn't available, run the others and say so. Don't fill it with a second model from the same provider.
+
 ## Rules
 
 1. **Prove it.** Run the change, not just the tests. For the control page, open `web/index.html` in a browser (it runs a demo machine) at 360 px and 1200 px wide and use the part you changed.
