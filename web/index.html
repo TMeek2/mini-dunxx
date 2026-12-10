@@ -672,8 +672,8 @@ function createSim() {
     return S.mode === 'over' ? 12 : 22;
   }
   function move(dt) {
-    S.speed = speedNow();
     if (S.test && S.jog && S.clock - S.jogAt > 0.3) S.jog = 0;
+    S.speed = speedNow();
     if (S.test) { if (!S.jog) return; S.dir = Math.sign(S.jog); }
     if (S.pause > 0) { S.pause -= dt; S.speed = 0; return; }
     const before = S.pos;

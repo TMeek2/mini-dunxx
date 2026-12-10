@@ -115,7 +115,7 @@ test('test mode pauses the game and jogs the hoop', () => {
   assert.equal(state.mode, 'test');
   const before = pos;
   sim.send({ cmd: 'jog', speed: 100 });
-  run(400);
+  run(150);
   assert.ok(pos !== before, 'hoop did not move while jogging');
   sim.send({ cmd: 'jog', speed: 0 });
   run(200);

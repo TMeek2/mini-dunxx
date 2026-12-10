@@ -18,7 +18,7 @@ Not written yet. This is the plan; contributions are welcome.
 - Arduino core for ESP32 (3.x), built with PlatformIO.
 - ESPAsyncWebServer and AsyncTCP for HTTP and the WebSocket.
 - ArduinoJson for messages.
-- DFRobotDFPlayerMini for sound.
+- DFRobotDFPlayerMini for sound. Play tracks with `playMp3Folder(n)`, which reads `mp3/0001.mp3` and so on; plain `play(n)` uses the order files were copied to the card.
 - Preferences or LittleFS for saved data.
 
 ## Pins

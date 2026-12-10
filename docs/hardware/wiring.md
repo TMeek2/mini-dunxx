@@ -138,7 +138,7 @@ For an ESP32-S3-DevKitC-1. Avoid GPIO 0, 3, 45 and 46 (strapping pins), 19 and 2
 
 ## Check before power-up
 
-1. **Position sensor outputs.** With 12V on P3 pin 7, measure RE1, RE2 and RE3 against ground while turning the hoop by hand. 0V to 12V, or 0V to floating, works with the common-anode optocoupler wiring above. If they swing 0V to 5V, stop: the optocoupler's input resistors are sized for 12V and its COM is shared by all eight channels, so don't just move COM to 5V. Those three need a 5V input stage, such as a 5V optocoupler board or a divider into a level shifter. Open an issue with your readings.
+1. **Position sensor outputs.** With 12V on P3 pin 7, measure RE1, RE2 and RE3 against ground while turning the hoop by hand. 0V to 12V, or 0V to floating, works with the common-anode optocoupler wiring above. If they swing 0V to 5V, stop: the optocoupler's input resistors are sized for 12V and its COM is shared by all eight channels, so don't just move COM to 5V. Those three need a 5V input stage, such as a 5V optocoupler board, a voltage divider, or a level shifter. Open an issue with your readings.
 2. **Start lamp.** Confirm one side of the lamp gets +12V from the harness. If not, give it a +12V feed.
 3. **First power-up.** Load test code only (the firmware's bring-up steps; see [firmware/README.md](../../firmware/README.md)). Bring up one part at a time: power rails, inputs, start lamp, sound, display, ticket dispenser, then the hoop motor at low speed.
 
