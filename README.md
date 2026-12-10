@@ -64,6 +64,6 @@ Machine profiles, firmware, photos and corrections are all welcome. See [CONTRIB
 
 ## License
 
-Code (the control page, firmware, scripts and tests) is under the [MIT License](LICENSE). Docs, diagrams, photos and artwork are under [CC BY 4.0](LICENSE-docs). The artwork in `assets/brand/` was made with AI image tools and edited by hand; its [README](assets/brand/README.md) has the brief and the tools used. The vendored tstack skills in `.claude/skills/` keep their own [MIT license](.claude/skills/LICENSE-tstack).
+Code (the control page, firmware, scripts and tests) is under the [MIT License](LICENSE). Docs, diagrams, photos and artwork are under [CC BY 4.0](LICENSE-docs). The artwork in `assets/brand/` and the workbench illustration in `docs/images/` were made with AI image tools and edited by hand; the [brand README](assets/brand/README.md) has the brief and the tools used. The vendored tstack skills in `.claude/skills/` keep their own [MIT license](.claude/skills/LICENSE-tstack).
 
 This is a fan project. It isn't affiliated with or endorsed by Innovative Concepts in Entertainment (ICE), Betson, or Multi Products. "Mini Dunxx" and other product names belong to their owners and are used here only to say which machine the project fits. Service manuals and datasheets aren't copied here; the docs link to where their owners publish them.
