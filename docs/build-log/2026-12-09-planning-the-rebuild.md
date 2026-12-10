@@ -2,6 +2,8 @@
 
 We picked up a used ICE Mini Dunxx with a failing main board. The ball gate was already gone, and the hoop motor grinds.
 
+![The controller parts laid out on a cutting mat: ESP32 board, optocoupler board, motor driver, MP3 module, power supply, chips, wires, a mini basketball, a multimeter and tickets.](../images/workbench.jpg)
+
 ## What it is
 
 The cabinet had no obvious date. The service manual (ICEDOC MD9001 Rev A) is dated August 2003 and calls the game ICE's newest, so the machine is from about 2003. One online listing said 1995, which doesn't fit. The manual's schematics gave the pinout of every connector on the main board. See the [machine profile](../machines/ice-mini-dunxx.md).

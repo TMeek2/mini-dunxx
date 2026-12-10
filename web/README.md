@@ -20,6 +20,6 @@ The tests check that the script parses, then run the demo machine for ten simula
 
 ## Serving it from the ESP32
 
-Gzip the file and put it in the LittleFS image as `/index.html.gz`. Serve it with `Content-Encoding: gzip`. It's about 28 KB gzipped.
+Gzip the file and put it in the LittleFS image as `/index.html.gz`. Serve it with `Content-Encoding: gzip`. It's about 31 KB gzipped.
 
 The page loads its fonts from Google Fonts and falls back to system fonts when the cabinet has no internet. To work fully offline, put subset WOFF2 files in LittleFS and point the `@font-face` rules at them.

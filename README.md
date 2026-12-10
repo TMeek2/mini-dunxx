@@ -1,6 +1,4 @@
-<p align="center"><img src="assets/logo.svg" width="112" alt="Mini Dunxx logo: a basketball on a purple cabinet"></p>
-
-<h1 align="center">Mini Dunxx</h1>
+<p align="center"><img src="assets/brand/hero.jpg" width="100%" alt="Mini Dunxx: ESP32 arcade revival. Key art of a purple kids' arcade basketball cabinet with a hoop sliding on its rail, a glowing 88 on the scoreboard, and tickets and confetti flying."></p>
 
 <p align="center">Bring a 2000s kids' basketball arcade machine back to life with an ESP32-S3.<br>Keep the cabinet, hoop, display, coin door and ticket dispenser. Replace the dead main board. Write your own games.</p>
 
@@ -51,15 +49,17 @@ The approach works for most redemption games with a dead board. Their parts are 
 | [docs/](docs/) | Safety, hardware guides, machine profiles, build log |
 | [web/](web/) | The control page (one HTML file), its protocol, and tests |
 | [firmware/](firmware/) | ESP32-S3 firmware (planned) |
-| [assets/](assets/) | Logo and artwork |
+| [assets/](assets/) | Logo, banner, mascot and the art brief ([brand README](assets/brand/README.md)) |
 | [AGENTS.md](AGENTS.md) | How AI coding agents should work in this repo |
 
 ## Contributing
+
+<img align="right" src="assets/brand/mascot.png" width="128" alt="The Mini Dunxx mascot: a smiling basketball with an LED face, dunking through a sliding hoop.">
 
 Machine profiles, firmware, photos and corrections are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). This repo ships with the [pstack](https://github.com/cursor/plugins/tree/main/pstack) and [tstack](https://github.com/t3dotgg/tstack) agent skills, so Claude Code and Codex follow the same review-and-prove workflow the maintainers use.
 
 ## License
 
-Code (the control page, firmware, scripts and tests) is under the [MIT License](LICENSE). Docs, diagrams, photos and artwork are under [CC BY 4.0](LICENSE-docs). The vendored tstack skills in `.claude/skills/` keep their own [MIT license](.claude/skills/LICENSE-tstack).
+Code (the control page, firmware, scripts and tests) is under the [MIT License](LICENSE). Docs, diagrams, photos and artwork are under [CC BY 4.0](LICENSE-docs). The artwork in `assets/brand/` was made with AI image tools and edited by hand; its [README](assets/brand/README.md) has the brief and the tools used. The vendored tstack skills in `.claude/skills/` keep their own [MIT license](.claude/skills/LICENSE-tstack).
 
 This is a fan project. It isn't affiliated with or endorsed by Innovative Concepts in Entertainment (ICE), Betson, or Multi Products. "Mini Dunxx" and other product names belong to their owners and are used here only to say which machine the project fits. Service manuals and datasheets aren't copied here; the docs link to where their owners publish them.
