@@ -5,7 +5,7 @@
 | `hero.jpg` | 1600 × 800 | README banner |
 | `social-preview.jpg` | 1280 × 640 | GitHub social preview (Settings → General → Social preview) and the `og:image` for the web pages |
 | `flyer.jpg` | 1200 × 800 | Posts and announcements, styled as a 1990s sales flyer |
-| `mark.png` | 1024 × 1024, transparent | Logo mark: a die-cut cabinet decal |
+| `mark.png` | 1024 × 1024, transparent | Logo mark: a die-cut cabinet decal with "md" in the yellow bubble lettering |
 | `mark-512.png` | 512 × 512, transparent | Avatars |
 | `mark-180.png` | 180 × 180, opaque | Touch icon, on the cabinet's lavender |
 | `mark-32.png` | 32 × 32, transparent | Favicon. The control page and wiring map embed these exact bytes |
@@ -21,7 +21,7 @@ The artwork was made with AI image models in December 2026, then picked, edited 
 - **Hero, flyer, mark, token, workbench:** GPT Image 2.
 - **Comparison set:** Nano Banana 3 got the same brief for every asset; GPT Image 2's results won each time.
 
-Every refinement was an edit of the chosen image ("change only X; keep everything else the same") rather than a re-roll, which keeps the style consistent. The lettering, the hero's tagline and open cage, the flyer's basketballs and the workbench's parts were all fixed that way.
+Every refinement was an edit of the chosen image ("change only X; keep everything else the same") rather than a re-roll, which keeps the style consistent. The lettering and its i-dots, the hero's tagline and open cage, the flyer's basketballs, the mark's letters and the workbench's parts were all fixed that way.
 
 ## Brief
 
@@ -35,7 +35,7 @@ Reuse this when making new art for the project so it stays consistent.
 - a red seven-segment score display, an hourglass timer, small tilted yellow labels in lowercase slab type
 - a tray of worn orange rubber mini basketballs
 
-**Lettering.** Our own: fat, rounded lowercase bubble letters in lemon yellow with a thick black outline and a hard black shadow, on a gently bouncing baseline, with small basketballs as the dots on the i's. Don't use black wedge-serif letters with red dots over the i's. That is the manufacturer's registered logo, and an earlier version of this art came too close to it.
+**Lettering.** Our own: fat, rounded lowercase bubble letters in lemon yellow with a thick black outline and a hard black shadow, on a gently bouncing baseline. The dots on the i's are plain round dots in the same yellow and outline as the letters, not basketballs. Don't use black wedge-serif letters with red dots over the i's. That is the manufacturer's registered logo, and an earlier version of this art came too close to it.
 
 **Palette.**
 
