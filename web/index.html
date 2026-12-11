@@ -842,7 +842,7 @@ html[data-style=cabinet] .ch.flip{animation:c-flip .18s ease-out}
           <p class="agent-note" id="agentNote"></p>
           <div class="rows">
             <div class="row"><span class="lbl">Require a token<small id="authNote"></small></span><label class="switch"><input type="checkbox" id="agentAuth" aria-label="Require a token"><span></span></label></div>
-            <div class="row"><span class="lbl">Address<small><code id="agentUrl"></code> or <code>http://dunxx.local/mcp</code></small></span><button class="mini" data-copy="url">Copy</button></div>
+            <div class="row"><span class="lbl">Address<small><code id="agentUrl"></code><span id="agentAlt"> or <code>http://dunxx.local/mcp</code></span></small></span><button class="mini" data-copy="url">Copy</button></div>
             <div class="row" id="tokenRow"><span class="lbl">Token<small><code id="agentToken"></code></small></span><span class="rng"><button class="mini" id="showToken">Show</button><button class="mini" data-copy="token">Copy</button><button class="mini" id="newToken">New token</button></span></div>
           </div>
           <details class="agent-cfg"><summary>Agent setup</summary><pre id="agentCfg"></pre><button class="mini" data-copy="cfg">Copy setup with token</button></details>
@@ -1720,6 +1720,7 @@ function renderAgents(a) {
   $('#authNote').classList.toggle('warn', open && !off);
   $('#tokenRow').hidden = open;
   setText($('#agentUrl'), agentUrl());
+  $('#agentAlt').hidden = agentUrl() === 'http://dunxx.local/mcp';
   setText($('#agentToken'), ui.showToken ? a.token : '•'.repeat(8) + a.token.slice(-4));
   setText($('#showToken'), ui.showToken ? 'Hide' : 'Show');
   setText($('#agentCfg'), agentSetup(ui.showToken || open ? a.token : '<token>'));
@@ -1728,8 +1729,8 @@ function renderAgents(a) {
   if (cfgBtn.textContent !== 'Copied') cfgBtn.textContent = cfgBtn.dataset.label;
 }
 function copyText(text, btn) {
-  const label = btn.dataset.label ||= btn.textContent;
-  const done = () => { btn.textContent = 'Copied'; clearTimeout(btn.copiedTimer); btn.copiedTimer = setTimeout(() => { btn.textContent = label; }, 1200); };
+  btn.dataset.label ||= btn.textContent;
+  const done = () => { btn.textContent = 'Copied'; clearTimeout(btn.copiedTimer); btn.copiedTimer = setTimeout(() => { btn.textContent = btn.dataset.label; }, 1200); };
   const fallback = () => {
     const t = document.createElement('textarea');
     t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0';

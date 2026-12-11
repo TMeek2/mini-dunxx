@@ -39,7 +39,8 @@ const EVENT_TEXT = {
 export async function startDemo({ port = 8765, host = '127.0.0.1', level = 'settings', auth = 'token', token = randomBytes(16).toString('hex') } = {}) {
   const { createSim, bus, stop } = loadSim();
   const remember = k => m => { v[k] = m; };
-  const v = { events: [], fw: 'demo 0.1', hoopSeq: 0, ioSeq: 0, modeChanges: 0 };
+  const v = { events: [], fw: 'demo 0.1', hoopSeq: 0, ioSeq: 0, modeChanges: 0, comps: 0 };
+  bus.on('coin', m => { if (m.slot === 0) v.comps++; if (v.state) v.state = { ...v.state, credits: m.credits }; });
   for (const t of ['hoop', 'io', 'sys']) bus.on(t, remember(t));
   bus.on('hoop', () => { v.hoopSeq++; });
   bus.on('io', () => { v.ioSeq++; });

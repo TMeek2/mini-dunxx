@@ -271,3 +271,63 @@ test('https origins, lowercase bearer and client responses', async () => {
   assert.equal((await d.post(body, { Authorization: 'bearer secret-token-123' })).status, 200);
   assert.equal((await d.post({ jsonrpc: '2.0', id: 7, result: {} })).status, 202);
 });
+
+test('a running jog ends when the token changes, or when the token is switched on for an agent without one', async () => {
+  const cases = [
+    { auth: 'token', headers: {}, change: a => { a.token = 'another-token-789'; } },
+    { auth: 'open', headers: { Authorization: '' }, change: a => { a.auth = 'token'; } },
+  ];
+  for (const { auth, headers, change } of cases) {
+    const d = await demo({ level: 'full', auth });
+    const call = async (name, args) => (await (await d.post({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }, headers)).json()).result;
+    await call('set_test_mode', { on: true });
+    const t0 = Date.now();
+    const jog = call('jog_hoop', { speed: 80, ms: 1500 });
+    await wait(200);
+    change(d.agents);
+    const r = await jog;
+    assert.match(r.content[0].text, /Stopped early/, auth);
+    assert.ok(Date.now() - t0 < 800, 'jog ran on after access changed');
+  }
+});
+
+test('a jog cut in its last tick says so right away', async () => {
+  const d = await demo({ level: 'full', auth: 'open' });
+  await d.call('set_test_mode', { on: true });
+  const t0 = Date.now();
+  const jog = d.call('jog_hoop', { speed: 80, ms: 100 });
+  await wait(20);
+  d.machine.send({ cmd: 'test', on: false });
+  const r = await jog;
+  assert.match(r.content[0].text, /Stopped early/);
+  assert.ok(Date.now() - t0 < 600);
+});
+
+test('the lamp is confirmed from a report after the command, not one from before test mode', async () => {
+  const d = await demo({ level: 'full', auth: 'open' });
+  await d.call('comp_credit', {});
+  await wait(120);
+  await d.call('set_test_mode', { on: true });
+  assert.ok(!(await d.call('set_start_lamp', { on: true })).isError);
+  for (let i = 0; i < 4; i++) { assert.equal((await d.call('get_status', {})).structuredContent.outputs.startLamp, true); await wait(15); }
+});
+
+test('a comped credit is confirmed even when a game starts and uses it', async () => {
+  const d = await demo({ level: 'settings', auth: 'open' });
+  await d.call('comp_credit', {});
+  await wait(1500);
+  const r = await d.call('comp_credit', {});
+  assert.ok(!r.isError, r.content[0].text);
+});
+
+test('back-to-back ticket pulses each wait for their own pulse', async () => {
+  const d = await demo({ level: 'full', auth: 'open' });
+  await d.call('set_test_mode', { on: true });
+  let edges = 0, high = false;
+  const timer = setInterval(() => { const on = !!(d.machine.view().io.out & 2); if (on && !high) edges++; high = on; }, 10);
+  assert.ok(!(await d.call('pulse_output', { output: 'tixMotor' })).isError);
+  assert.ok(!(await d.call('pulse_output', { output: 'tixMotor' })).isError);
+  await wait(700);
+  clearInterval(timer);
+  assert.equal(edges, 2);
+});

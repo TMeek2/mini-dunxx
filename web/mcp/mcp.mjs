@@ -104,7 +104,7 @@ function serial(machine, fn) {
 // machine: { view() -> latest snapshot, send(cmd), log(text) -> Play by Play line,
 //            until(test, ms) -> true once test() holds, false after ms }
 // level() -> the access level right now, which the owner can lower at any time.
-async function run(machine, name, args, level) {
+async function run(machine, name, args, level, stillAllowed = () => true) {
   const v = machine.view();
   const inTest = v.state?.mode === 'test';
   if (CHANGES.has(name) && !v.settings) return fail('The machine is still starting up. Try again in a second.');
@@ -133,11 +133,11 @@ async function run(machine, name, args, level) {
       return ok({ saved: args, settings: machine.view().settings });
     }
     case 'comp_credit': {
-      const before = v.state?.credits ?? 0;
+      const before = v.comps;
       machine.send({ cmd: 'credit' });
-      if (!await machine.until(() => (machine.view().state?.credits ?? 0) > before, 2000)) return fail('The machine didn\'t confirm the credit. Check get_status before trying again.');
+      if (!await machine.until(() => machine.view().comps > before, 2000)) return fail('The machine didn\'t confirm the credit. Check get_status before trying again.');
       machine.log('Agent comped a game');
-      return ok({ credits: machine.view().state.credits });
+      return ok({ done: true });
     }
     case 'play_sound': machine.send({ cmd: 'sound', track: args.track }); return ok({ done: true });
     case 'light_cue': machine.send({ cmd: 'light', preset: args.cue }); return ok({ done: true });
@@ -151,7 +151,7 @@ async function run(machine, name, args, level) {
       if (!inTest) return needTest();
       machine.log(`Agent jogged the hoop at ${args.speed}% for ${args.ms} ms`);
       const changes = v.modeChanges;
-      const allowed = () => machine.view().modeChanges === changes && machine.view().state?.mode === 'test' && level() === 'full';
+      const allowed = () => machine.view().modeChanges === changes && machine.view().state?.mode === 'test' && level() === 'full' && stillAllowed();
       const end = Date.now() + args.ms;
       let cut = false;
       while (Date.now() < end) {
@@ -159,6 +159,7 @@ async function run(machine, name, args, level) {
         machine.send({ cmd: 'jog', speed: args.speed });
         await wait(Math.min(100, end - Date.now()));
       }
+      if (!allowed()) cut = true;
       const seq = machine.view().hoopSeq;
       machine.send({ cmd: 'jog', speed: 0 });
       if (cut) return fail('Stopped early: test mode ended or agent access was lowered.');
@@ -168,13 +169,17 @@ async function run(machine, name, args, level) {
     }
     case 'set_start_lamp': {
       if (!inTest) return needTest();
+      const seq = v.ioSeq;
       machine.send({ cmd: 'lamp', on: args.on });
-      if (!await machine.until(() => !!(machine.view().io?.out & 1) === args.on, 2000)) return fail('The machine didn\'t confirm the lamp change. Check get_status.');
+      if (!await machine.until(() => machine.view().ioSeq >= seq + 2 && !!(machine.view().io.out & 1) === args.on, 2000)) return fail('The machine didn\'t confirm the lamp change. Check get_status.');
       return ok({ lamp: args.on });
     }
     case 'pulse_output': {
       if (!inTest) return needTest();
-      const bit = 1 << OUTPUT_CHANNELS.indexOf(args.output), seq = v.ioSeq;
+      const bit = 1 << OUTPUT_CHANNELS.indexOf(args.output);
+      // Wait for any earlier pulse on this output to finish, so the one confirmed is the one sent.
+      if (!await machine.until(() => !(machine.view().io?.out & bit), 2000)) return fail('That output is still busy. Try again in a moment.');
+      const seq = machine.view().ioSeq;
       machine.send({ cmd: 'pulse', ch: args.output });
       if (!await machine.until(() => machine.view().ioSeq > seq && machine.view().io.out & bit, 2000)) return fail('The machine didn\'t confirm the pulse. Check get_status before trying again.');
       machine.log(`Agent pulsed ${args.output}`);
@@ -215,7 +220,7 @@ export async function handleMessage(msg, { machine, level, getLevel = () => leve
       const bad = checkArgs(tool, args);
       if (bad) return reply(fail(`Not done: ${bad}.`));
       const go = () => stillAllowed() && rank(tool.level) <= rank(getLevel())
-        ? run(machine, tool.name, args, getLevel)
+        ? run(machine, tool.name, args, getLevel, stillAllowed)
         : fail('Not done: agent access was changed while this call was waiting.');
       return reply(await (CHANGES.has(tool.name) ? serial(machine, go) : go()));
     }
