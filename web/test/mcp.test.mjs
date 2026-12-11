@@ -203,3 +203,71 @@ test('bodies over 16 KB are refused, even split across chunks, and bad requests 
   assert.equal(await raw(`POST http://[bad]/mcp HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nContent-Length: 2\r\n\r\n{}`), '404');
   assert.equal((await d.post({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, { Host: `LOCALHOST:${port}` })).status, 200, 'server died');
 });
+
+test('queued changes are dropped once the owner turns access off or makes a new token', async () => {
+  const d = await demo({ level: 'full' });
+  await d.call('set_test_mode', { on: true });
+  const jog = d.call('jog_hoop', { speed: 80, ms: 1500 });
+  await wait(50);
+  const queued = [d.call('update_settings', { gameLen: 90 }), d.call('comp_credit', {}), d.call('pulse_output', { output: 'tixMotor' })];
+  await wait(200);
+  d.agents.level = 'off';
+  const results = await Promise.all([jog, ...queued]);
+  assert.deepEqual(results.map(r => !!r.isError), [true, true, true, true]);
+  await wait(150);
+  assert.equal(d.machine.view().settings.gameLen, 30);
+  assert.equal(d.machine.view().state.credits, 0);
+
+  const e = await demo({ level: 'full' });
+  await e.call('set_test_mode', { on: true });
+  const jog2 = e.call('jog_hoop', { speed: 80, ms: 600 });
+  await wait(50);
+  const later = e.call('update_settings', { gameLen: 90 });
+  await wait(100);
+  e.agents.token = 'a-brand-new-token-456';
+  await jog2;
+  assert.equal((await later).isError, true);
+});
+
+test('a jog at the 50 ms minimum only reports stopped once the motor has stopped', async () => {
+  const d = await demo({ level: 'full' });
+  await d.call('set_test_mode', { on: true });
+  for (let i = 0; i < 3; i++) {
+    const r = await d.call('jog_hoop', { speed: 100, ms: 50 });
+    assert.ok(!r.isError);
+    let fastest = 0;
+    for (let t = 0; t < 8; t++) { await wait(15); fastest = Math.max(fastest, d.machine.view().hoop.speed); }
+    assert.equal(fastest, 0, `motor ran after jog ${i} reported stopped`);
+  }
+});
+
+test('leaving and quickly re-entering test mode still ends an agent jog', async () => {
+  const d = await demo({ level: 'full' });
+  await d.call('set_test_mode', { on: true });
+  const jog = d.call('jog_hoop', { speed: 80, ms: 1500 });
+  await wait(200);
+  d.machine.send({ cmd: 'test', on: false });
+  await wait(50);
+  d.machine.send({ cmd: 'test', on: true });
+  assert.match((await jog).content[0].text, /Stopped early/);
+  await wait(300);
+  assert.equal(d.machine.view().hoop.speed, 0);
+});
+
+test('credits, the lamp and pulses are confirmed before the tool answers', async () => {
+  const d = await demo({ level: 'full' });
+  await d.call('comp_credit', {});
+  assert.equal((await d.call('get_status', {})).structuredContent.credits, 1);
+  await d.call('set_test_mode', { on: true });
+  assert.ok(!(await d.call('set_start_lamp', { on: true })).isError);
+  assert.equal((await d.call('get_status', {})).structuredContent.outputs.startLamp, true);
+  assert.ok(!(await d.call('pulse_output', { output: 'tixCounter' })).isError);
+});
+
+test('https origins, lowercase bearer and client responses', async () => {
+  const d = await demo({ level: 'read' });
+  const body = { jsonrpc: '2.0', id: 1, method: 'ping' };
+  assert.equal((await d.post(body, { Origin: new URL(d.url).origin.replace('http:', 'https:') })).status, 403);
+  assert.equal((await d.post(body, { Authorization: 'bearer secret-token-123' })).status, 200);
+  assert.equal((await d.post({ jsonrpc: '2.0', id: 7, result: {} })).status, 202);
+});

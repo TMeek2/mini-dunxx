@@ -38,9 +38,12 @@ const EVENT_TEXT = {
 
 export async function startDemo({ port = 8765, host = '127.0.0.1', level = 'settings', auth = 'token', token = randomBytes(16).toString('hex') } = {}) {
   const { createSim, bus, stop } = loadSim();
-  const v = { events: [], fw: 'demo 0.1' };
   const remember = k => m => { v[k] = m; };
-  for (const t of ['state', 'hoop', 'io', 'sys']) bus.on(t, remember(t));
+  const v = { events: [], fw: 'demo 0.1', hoopSeq: 0, ioSeq: 0, modeChanges: 0 };
+  for (const t of ['hoop', 'io', 'sys']) bus.on(t, remember(t));
+  bus.on('hoop', () => { v.hoopSeq++; });
+  bus.on('io', () => { v.ioSeq++; });
+  bus.on('state', m => { if (v.state && (v.state.mode === 'test') !== (m.mode === 'test')) v.modeChanges++; v.state = m; });
   bus.on('hello', m => Object.assign(v, { fw: m.fw, settings: m.settings, scores: m.scores, stats: m.stats }));
   bus.on('settings', m => { v.settings = m.settings; });
   bus.on('scores', m => { v.scores = m.scores; });
@@ -76,7 +79,7 @@ export async function startDemo({ port = 8765, host = '127.0.0.1', level = 'sett
       }
     });
   });
-  await until(() => v.settings && v.state, 2000);
+  await until(() => v.settings && v.state && v.hoop && v.io && v.sys, 2000);
   await new Promise(r => server.listen(port, host, r));
   const shown = host === '0.0.0.0' || host === '::' ? 'localhost' : host.includes(':') ? `[${host}]` : host;
   return { url: `http://${shown}:${server.address().port}/mcp`, agents, machine, close: () => new Promise(r => { stop(); server.closeAllConnections(); server.close(r); }) };
@@ -89,7 +92,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!LEVELS.includes(level) || level === 'off') { console.error('--level must be read, settings or full'); process.exit(2); }
   const demo = await startDemo({
     port: +(opt('--port') || 8765), host: opt('--host') || '127.0.0.1', level,
-    auth: args.includes('--open') ? 'open' : 'token', token: opt('--token'),
+    auth: args.includes('--open') ? 'open' : 'token', token: opt('--token') || undefined,
   });
   const headers = demo.agents.auth === 'open' ? '' : ` --header "Authorization: Bearer ${demo.agents.token}"`;
   console.log(`Mini Dunxx demo machine, MCP at ${demo.url}`);

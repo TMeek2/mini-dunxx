@@ -8,6 +8,7 @@ const MAX_JOG_MS = 2000;
 
 const INPUT_BITS = ['coin1', 'coin2', 'start', 'ticketSense', 'basket', 're1', 're2', 're3'];
 const OUTPUT_BITS = ['startLamp', 'ticketMotor', 'ticketCounter', 'coinCounter'];
+const OUTPUT_CHANNELS = ['lamp', 'tixMotor', 'tixCounter', 'coinCounter'];
 export const LIGHT_CUES = ['Attract', 'Game on', 'Basket flash', 'On fire', 'Last 10', 'Game over'];
 
 // [min, max, step], matching the page's RULES; a test keeps them in step.
@@ -131,7 +132,13 @@ async function run(machine, name, args, level) {
       machine.log(`Agent changed ${Object.keys(args).join(', ')}`);
       return ok({ saved: args, settings: machine.view().settings });
     }
-    case 'comp_credit': machine.send({ cmd: 'credit' }); machine.log('Agent comped a game'); return ok({ done: true });
+    case 'comp_credit': {
+      const before = v.state?.credits ?? 0;
+      machine.send({ cmd: 'credit' });
+      if (!await machine.until(() => (machine.view().state?.credits ?? 0) > before, 2000)) return fail('The machine didn\'t confirm the credit. Check get_status before trying again.');
+      machine.log('Agent comped a game');
+      return ok({ credits: machine.view().state.credits });
+    }
     case 'play_sound': machine.send({ cmd: 'sound', track: args.track }); return ok({ done: true });
     case 'light_cue': machine.send({ cmd: 'light', preset: args.cue }); return ok({ done: true });
     case 'set_test_mode': {
@@ -143,7 +150,8 @@ async function run(machine, name, args, level) {
     case 'jog_hoop': {
       if (!inTest) return needTest();
       machine.log(`Agent jogged the hoop at ${args.speed}% for ${args.ms} ms`);
-      const allowed = () => machine.view().state?.mode === 'test' && level() === 'full';
+      const changes = v.modeChanges;
+      const allowed = () => machine.view().modeChanges === changes && machine.view().state?.mode === 'test' && level() === 'full';
       const end = Date.now() + args.ms;
       let cut = false;
       while (Date.now() < end) {
@@ -151,14 +159,27 @@ async function run(machine, name, args, level) {
         machine.send({ cmd: 'jog', speed: args.speed });
         await wait(Math.min(100, end - Date.now()));
       }
+      const seq = machine.view().hoopSeq;
       machine.send({ cmd: 'jog', speed: 0 });
-      const stopped = await machine.until(() => machine.view().hoop?.speed === 0, 1000);
       if (cut) return fail('Stopped early: test mode ended or agent access was lowered.');
+      const stopped = await machine.until(() => machine.view().hoopSeq >= seq + 2 && machine.view().hoop?.speed === 0, 1000);
       if (!stopped) return fail('Sent stop, but the machine still reports the motor running. Check get_status.');
       return ok({ stopped: true, position: machine.view().hoop?.pos });
     }
-    case 'set_start_lamp': if (!inTest) return needTest(); machine.send({ cmd: 'lamp', on: args.on }); return ok({ lamp: args.on });
-    case 'pulse_output': if (!inTest) return needTest(); machine.send({ cmd: 'pulse', ch: args.output }); machine.log(`Agent pulsed ${args.output}`); return ok({ done: true });
+    case 'set_start_lamp': {
+      if (!inTest) return needTest();
+      machine.send({ cmd: 'lamp', on: args.on });
+      if (!await machine.until(() => !!(machine.view().io?.out & 1) === args.on, 2000)) return fail('The machine didn\'t confirm the lamp change. Check get_status.');
+      return ok({ lamp: args.on });
+    }
+    case 'pulse_output': {
+      if (!inTest) return needTest();
+      const bit = 1 << OUTPUT_CHANNELS.indexOf(args.output), seq = v.ioSeq;
+      machine.send({ cmd: 'pulse', ch: args.output });
+      if (!await machine.until(() => machine.view().ioSeq > seq && machine.view().io.out & bit, 2000)) return fail('The machine didn\'t confirm the pulse. Check get_status before trying again.');
+      machine.log(`Agent pulsed ${args.output}`);
+      return ok({ done: true });
+    }
   }
   return fail(`Unknown tool ${name}`);
 }
@@ -166,7 +187,9 @@ async function run(machine, name, args, level) {
 const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
 // One JSON-RPC message in, one response out (null for a notification).
-export async function handleMessage(msg, { machine, level, getLevel = () => level, version }) {
+export async function handleMessage(msg, { machine, level, getLevel = () => level, stillAllowed = () => true, version }) {
+  // A response from the client (the server never asks it anything) gets no answer either.
+  if (msg && msg.jsonrpc === '2.0' && msg.method === undefined && Object.hasOwn(msg, 'id') && (Object.hasOwn(msg, 'result') || Object.hasOwn(msg, 'error'))) return null;
   if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return rpcError(msg?.id, -32600, 'Invalid request');
   // A notification never gets an answer, so nothing that changes the machine runs from one.
   if (!Object.hasOwn(msg, 'id')) return null;
@@ -191,7 +214,9 @@ export async function handleMessage(msg, { machine, level, getLevel = () => leve
       const args = p.arguments ?? {};
       const bad = checkArgs(tool, args);
       if (bad) return reply(fail(`Not done: ${bad}.`));
-      const go = () => run(machine, tool.name, args, getLevel);
+      const go = () => stillAllowed() && rank(tool.level) <= rank(getLevel())
+        ? run(machine, tool.name, args, getLevel)
+        : fail('Not done: agent access was changed while this call was waiting.');
       return reply(await (CHANGES.has(tool.name) ? serial(machine, go) : go()));
     }
   }
@@ -205,22 +230,23 @@ export async function handleHttp({ method, path, headers, body }, { machine, age
   if (method !== 'POST') return json(405, { error: 'Use POST' }, { Allow: 'POST' });
   const host = hostOf(headers.host);
   if (!localHost(host)) return json(403, { error: 'Use the cabinet\'s IP address or its .local name' });
-  if (headers.origin) {
+  if (Object.hasOwn(headers, 'origin')) {
     let from;
-    try { from = hostOf(new URL(headers.origin).host); } catch { from = null; }
+    try { const u = new URL(headers.origin); from = u.protocol === 'http:' ? hostOf(u.host) : null; } catch { from = null; }
     if (from !== host) return json(403, { error: 'Requests from web pages on other sites are refused' });
   }
   if (agents.level === 'off') return json(403, { error: 'Agent access is off. Turn it on in the control page\'s Garage tab.' });
+  const presented = /^Bearer (.+)$/i.exec(headers.authorization || '')?.[1];
   if (agents.auth !== 'open') {
-    const m = /^Bearer (.+)$/.exec(headers.authorization || '');
-    if (!m || !sameToken(m[1], agents.token)) return json(401, { error: 'Missing or wrong token. Copy it from the control page\'s Garage tab.' }, { 'WWW-Authenticate': 'Bearer realm="mini-dunxx"' });
+    if (!presented || !sameToken(presented, agents.token)) return json(401, { error: 'Missing or wrong token. Copy it from the control page\'s Garage tab.' }, { 'WWW-Authenticate': 'Bearer realm="mini-dunxx"' });
   }
   if (Buffer.byteLength(body || '') > MAX_BODY) return json(413, { error: 'Request too large' });
   let msg;
   try { msg = JSON.parse(body); } catch { return json(400, rpcError(null, -32700, 'Parse error')); }
   if (Array.isArray(msg)) return json(400, rpcError(null, -32600, 'Batches are not supported'));
-  const out = await handleMessage(msg, { machine, level: agents.level, getLevel: () => agents.level, version });
-  return out ? json(200, out) : json(202, null);
+  const stillAllowed = () => agents.level !== 'off' && (agents.auth === 'open' || sameToken(presented || '', agents.token));
+  const out = await handleMessage(msg, { machine, level: agents.level, getLevel: () => agents.level, stillAllowed, version });
+  return out ? json(200, out) : { status: 202, headers: {}, body: '' };
 }
 
 // A web page that rebinds its own domain to the cabinet sends that domain as Host,

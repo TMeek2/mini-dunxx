@@ -49,7 +49,7 @@ The tool names, descriptions and input schemas are in [mcp/mcp.mjs](mcp/mcp.mjs)
 - Methods: `initialize`, `ping`, `tools/list`, `tools/call`. Notifications get `202` with no body. Batches are refused.
 - Protocol versions: `2025-11-25`, `2025-06-18` and `2025-03-26`. The server answers with the client's version if it's on that list, otherwise the newest.
 - No sessions: the server doesn't send `Mcp-Session-Id`.
-- Request bodies over 16 KB get 413.
+- Request bodies over 16 KB get 413. Stop reading at the limit instead of buffering the whole body first.
 - A `tools/call` sent as a notification (no `id`) is ignored, so nothing that changes the machine runs without an answer.
 
 ## Security

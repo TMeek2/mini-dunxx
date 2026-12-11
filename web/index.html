@@ -1681,6 +1681,7 @@ function renderIO(m) {
   if (lamp && !$('#bench').disabled && document.activeElement !== lamp) lamp.checked = !!(m.out & 1);
 }
 function renderSys(m) {
+  ui.sys = m;
   const up = +m.up || 0;
   const bars = [-80, -70, -60, -50].map(t => `<i class="${(m.rssi ?? -99) > t ? 'on' : ''}" style="height:${(t + 90) / 4}px"></i>`).join('');
   $('#sys').innerHTML = `
@@ -1722,6 +1723,9 @@ function renderAgents(a) {
   setText($('#agentToken'), ui.showToken ? a.token : '•'.repeat(8) + a.token.slice(-4));
   setText($('#showToken'), ui.showToken ? 'Hide' : 'Show');
   setText($('#agentCfg'), agentSetup(ui.showToken || open ? a.token : '<token>'));
+  const cfgBtn = $('.agents [data-copy=cfg]');
+  cfgBtn.dataset.label = open ? 'Copy setup' : 'Copy setup with token';
+  if (cfgBtn.textContent !== 'Copied') cfgBtn.textContent = cfgBtn.dataset.label;
 }
 function copyText(text, btn) {
   const label = btn.dataset.label ||= btn.textContent;
@@ -1868,6 +1872,7 @@ bus.on('hello', m => {
   setText($('#fw'), m.sim ? 'demo' : m.fw);
   applySettings(m.settings || {});
   renderScores(m.scores); renderStats(m.stats); renderLines(m.lines); renderAgents(m.agents);
+  if (ui.sys) renderSys(ui.sys);
   feed(m.sim ? 'No cabinet found, so a demo machine is playing. Open this page from the ESP32 to go live.' : `Connected to the cabinet (${m.fw})`, 'sys');
 });
 bus.on('settings', m => applySettings(m.settings, ui.saving));
