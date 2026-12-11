@@ -149,3 +149,27 @@ test('settings save is acknowledged and kept', () => {
   assert.equal(ack.freePlay, true);
   assert.equal(JSON.parse(storage.get('dunxx:settings')).gameLen, 45);
 });
+
+test('agent access starts off and changes only through the agents commands', () => {
+  const { api, run, storage } = loadSim();
+  let hello, agents;
+  api.bus.on('hello', m => { hello = m.agents; });
+  api.bus.on('agents', m => { agents = m.agents; });
+  const sim = api.createSim();
+  sim.send({ cmd: 'hello' });
+  run(100);
+  assert.equal(hello.level, 'off');
+  assert.equal(hello.auth, 'token');
+  assert.match(hello.token, /^[0-9a-f]{32}$/);
+  sim.send({ cmd: 'agents', level: 'everything', auth: 'nope' });
+  run(100);
+  assert.deepEqual(agents, hello, 'unknown values were accepted');
+  sim.send({ cmd: 'agents', level: 'settings', auth: 'open' });
+  run(100);
+  assert.equal(agents.level, 'settings');
+  assert.equal(agents.auth, 'open');
+  sim.send({ cmd: 'agentsToken' });
+  run(100);
+  assert.notEqual(agents.token, hello.token);
+  assert.equal(JSON.parse(storage.get('dunxx:agents')).token, agents.token);
+});

@@ -8,6 +8,10 @@ Open `index.html` in a browser. Opened as a file, with `?demo`, or from GitHub P
 
 The firmware and the page talk through the messages in [PROTOCOL.md](PROTOCOL.md). The demo machine speaks the same protocol, so it's also the reference for the firmware.
 
+## Agents
+
+An assistant on your network can read the machine, or change it if you allow it, over MCP. Turn it on in the Garage tab. [MCP.md](MCP.md) has the details, and `node web/mcp/demo-server.mjs` runs the demo machine with the real endpoint so you can try an agent today.
+
 ## Two styles
 
 The page has two looks while we decide which to keep: the original dark neon one, and a cabinet one that matches the new artwork (lavender laminate, yellow bubble lettering, red LED score panel). The link at the bottom of the page switches between them, and the browser remembers the choice. `?style=cabinet` or `?style=original` in the address picks one directly. The original is the default.
@@ -20,10 +24,10 @@ Needs Node.js 22 or newer.
 node --test 'web/test/*.test.mjs'
 ```
 
-The tests check that the script parses, then run the demo machine for ten simulated minutes and check what it sends.
+The tests check that the script parses, then run the demo machine for ten simulated minutes and check what it sends. `mcp.test.mjs` starts the MCP demo server and checks access levels, the token, cross-site requests and setting validation.
 
 ## Serving it from the ESP32
 
-Gzip the file and put it in the LittleFS image as `/index.html.gz`. Serve it with `Content-Encoding: gzip`. It's about 38 KB gzipped while it carries both styles.
+Gzip the file and put it in the LittleFS image as `/index.html.gz`. Serve it with `Content-Encoding: gzip`. It's about 41 KB gzipped while it carries both styles.
 
 The page loads its fonts from Google Fonts and falls back to system fonts when the cabinet has no internet. To work fully offline, put subset WOFF2 files in LittleFS and point the `@font-face` rules at them.

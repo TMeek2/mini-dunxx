@@ -1,0 +1,128 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { startDemo } from '../mcp/demo-server.mjs';
+import { SETTING_LIMITS } from '../mcp/mcp.mjs';
+
+const servers = [];
+after(() => Promise.all(servers.map(s => s.close())));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+async function demo(opts) {
+  const s = await startDemo({ port: 0, token: 'secret-token-123', ...opts });
+  servers.push(s);
+  let id = 0;
+  const post = (body, headers = {}) => fetch(s.url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer secret-token-123', ...headers },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+  const rpc = async (method, params) => (await (await post({ jsonrpc: '2.0', id: ++id, method, params })).json());
+  const call = async (name, args) => (await rpc('tools/call', { name, arguments: args })).result;
+  return { ...s, post, rpc, call };
+}
+
+test('initialize answers with a supported protocol version', async () => {
+  const d = await demo({ level: 'read' });
+  const r = await d.rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } });
+  assert.equal(r.result.protocolVersion, '2025-06-18');
+  assert.equal(r.result.serverInfo.name, 'mini-dunxx');
+  const old = await d.rpc('initialize', { protocolVersion: '1999-01-01' });
+  assert.equal(old.result.protocolVersion, '2025-11-25');
+  const note = await d.post({ jsonrpc: '2.0', method: 'notifications/initialized' });
+  assert.equal(note.status, 202);
+});
+
+test('each access level lists only its own tools', async () => {
+  const names = async level => (await (await demo({ level })).rpc('tools/list')).result.tools.map(t => t.name);
+  const read = await names('read'), settings = await names('settings'), full = await names('full');
+  assert.deepEqual(read, ['get_status', 'get_settings', 'get_scores', 'get_stats', 'get_recent_events', 'get_system']);
+  assert.ok(settings.includes('update_settings') && !settings.includes('jog_hoop'));
+  assert.ok(full.includes('jog_hoop') && full.includes('pulse_output'));
+  assert.ok(read.every(n => settings.includes(n)) && settings.every(n => full.includes(n)));
+});
+
+test('a tool above the access level is refused', async () => {
+  const d = await demo({ level: 'read' });
+  const r = await d.call('update_settings', { gameLen: 45 });
+  assert.equal(r.isError, true);
+  assert.match(r.content[0].text, /needs the "settings" access level/);
+  await wait(150);
+  assert.equal((await d.call('get_settings', {})).structuredContent.settings.gameLen, 30);
+});
+
+test('the token is required unless access is open', async () => {
+  const d = await demo({ level: 'read' });
+  const body = { jsonrpc: '2.0', id: 1, method: 'tools/list' };
+  assert.equal((await d.post(body, { Authorization: '' })).status, 401);
+  assert.equal((await d.post(body, { Authorization: 'Bearer wrong-token-1234' })).status, 401);
+  assert.equal((await d.post(body)).status, 200);
+  const open = await demo({ level: 'read', auth: 'open' });
+  assert.equal((await open.post(body, { Authorization: '' })).status, 200);
+});
+
+test('access off refuses everything', async () => {
+  const d = await demo({ level: 'off' });
+  assert.equal((await d.post({ jsonrpc: '2.0', id: 1, method: 'tools/list' })).status, 403);
+});
+
+test('requests from a web page on another site are refused', async () => {
+  const d = await demo({ level: 'full', auth: 'open' });
+  const body = { jsonrpc: '2.0', id: 1, method: 'tools/list' };
+  assert.equal((await d.post(body, { Origin: 'http://evil.example' })).status, 403);
+  assert.equal((await d.post(body, { Origin: new URL(d.url).origin })).status, 200);
+  assert.equal((await fetch(d.url)).status, 405);
+});
+
+test('update_settings checks values and saves the change', async () => {
+  const d = await demo({ level: 'settings' });
+  await wait(150);
+  for (const [args, msg] of [
+    [{ gameLen: 500 }, /15 to 90/], [{ gameLen: 30.5 }, /whole number/], [{ bogus: 1 }, /unknown argument/],
+    [{}, /at least one/], [{ curve: [1, 2, 3] }, /list of 5/], [{ minTix: 9, maxTix: 5 }, /can't be above/],
+  ]) {
+    const r = await d.call('update_settings', args);
+    assert.equal(r.isError, true, JSON.stringify(args));
+    assert.match(r.content[0].text, msg);
+  }
+  const r = await d.call('update_settings', { gameLen: 45, freePlay: true });
+  assert.ok(!r.isError);
+  await wait(150);
+  const s = (await d.call('get_settings', {})).structuredContent.settings;
+  assert.equal(s.gameLen, 45);
+  assert.equal(s.freePlay, true);
+  assert.equal(s.ptsPerBasket, 2, 'other settings kept');
+  const events = (await d.call('get_recent_events', { limit: 50 })).structuredContent.events.map(e => e.text);
+  assert.ok(events.includes('Agent changed gameLen, freePlay'));
+});
+
+test('hardware tools need test mode, then move the hoop and stop it', async () => {
+  const d = await demo({ level: 'full' });
+  await wait(150);
+  const refused = await d.call('jog_hoop', { speed: 60, ms: 200 });
+  assert.equal(refused.isError, true);
+  assert.match(refused.content[0].text, /not in test mode/);
+  assert.equal((await d.call('jog_hoop', { speed: 60, ms: 3000 })).isError, true, 'over 2 s is refused');
+  await d.call('set_test_mode', { on: true });
+  await wait(250);
+  assert.equal((await d.call('get_status', {})).structuredContent.mode, 'test');
+  const before = (await d.call('get_status', {})).structuredContent.hoop.position;
+  const r = await d.call('jog_hoop', { speed: -80, ms: 300 });
+  assert.ok(!r.isError);
+  await wait(150);
+  const stopped = (await d.call('get_status', {})).structuredContent.hoop.position;
+  assert.notEqual(stopped, before, 'hoop did not move');
+  await wait(400);
+  assert.equal((await d.call('get_status', {})).structuredContent.hoop.position, stopped, 'hoop kept moving after the jog ended');
+});
+
+test('setting limits match the control page', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const script = html.slice(html.indexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'));
+  const top = script.slice(0, script.indexOf('const INPUTS'));
+  const ctx = { matchMedia: () => ({ matches: false }) };
+  vm.createContext(ctx);
+  vm.runInContext(`${top}\nglobalThis.RULES_ = RULES;`, ctx);
+  for (const r of ctx.RULES_.filter(r => r.type !== 'toggle')) assert.deepEqual(SETTING_LIMITS[r.k], [r.min, r.max], r.k);
+});

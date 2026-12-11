@@ -341,7 +341,23 @@ html:not([data-style=cabinet]) .col.cur .ch{border-color:var(--yellow);box-shado
 html:not([data-style=cabinet]) .ch.flip{animation:flip .18s ease-out}
 @keyframes flip{from{transform:rotateX(80deg)}}
 @media(prefers-reduced-motion:reduce){html:not([data-style=cabinet]) *,html:not([data-style=cabinet]) *::before,html:not([data-style=cabinet]) *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+html:not([data-style=cabinet]) .agents code{font-family:var(--mono);font-size:13px;color:var(--ink);word-break:break-all}
+html:not([data-style=cabinet]) .agent-note{margin:-2px 0 10px;font-size:14px;color:var(--muted)}
+html:not([data-style=cabinet]) .agents .warn{color:var(--orange)}
+html:not([data-style=cabinet]) .agents [hidden]{display:none}
+html:not([data-style=cabinet]) .agents .rng{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+html:not([data-style=cabinet]) .agent-cfg{margin-top:12px}
+html:not([data-style=cabinet]) .agent-cfg summary{cursor:pointer;font-weight:700}
+html:not([data-style=cabinet]) .agent-cfg pre{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-all}
 html:not([data-style=cabinet]) .c-only,html[data-style=cabinet] .o-only{display:none}
+html[data-style=cabinet] .agents code{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink);word-break:break-all}
+html[data-style=cabinet] .agent-note{margin:-2px 0 10px;font-size:14px;color:var(--muted)}
+html[data-style=cabinet] .agents .warn{color:#a3140d;font-weight:700}
+html[data-style=cabinet] .agents [hidden]{display:none}
+html[data-style=cabinet] .agents .rng{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+html[data-style=cabinet] .agent-cfg{margin-top:12px}
+html[data-style=cabinet] .agent-cfg summary{cursor:pointer;font-family:var(--mono);font-weight:700}
+html[data-style=cabinet] .agent-cfg pre{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#160c22;color:#fff8ec;border:var(--edge);font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-all}
 html[data-style=cabinet]{--lam:#a57fd8;--lam2:#b896e6;--paper:#fff8ec;--wash:#efe5fa;--line:#cdb8ea;--line2:#d8cbe9;
   --bg:#111;--ink:#111;--muted:#4a3a60;--dim:#5e4d75;
   --purple:#a57fd8;--grape:#6b3fb0;--blue:#1f4fc8;--go:#2a8a35;
@@ -811,6 +827,18 @@ html[data-style=cabinet] .ch.flip{animation:c-flip .18s ease-out}
           <div class="card-h"><h2>Machine</h2></div>
           <dl class="sys" id="sys"></dl>
         </article>
+        <article class="card agents">
+          <div class="card-h"><h2>Agents</h2><span class="meta">MCP over your Wi-Fi</span></div>
+          <p class="lede">Let an assistant on your network read the machine or change it. Pick how much it can do, then give it the address and token below.</p>
+          <div class="chips" id="agentLevel" role="radiogroup" aria-label="What agents can do"></div>
+          <p class="agent-note" id="agentNote"></p>
+          <div class="rows">
+            <div class="row"><span class="lbl">Require a token<small id="authNote"></small></span><label class="switch"><input type="checkbox" id="agentAuth" aria-label="Require a token"><span></span></label></div>
+            <div class="row"><span class="lbl">Address<small><code id="agentUrl"></code></small></span><button class="mini" data-copy="url">Copy</button></div>
+            <div class="row" id="tokenRow"><span class="lbl">Token<small><code id="agentToken"></code></small></span><span class="rng"><button class="mini" id="showToken">Show</button><button class="mini" data-copy="token">Copy</button><button class="mini" id="newToken">New token</button></span></div>
+          </div>
+          <details class="agent-cfg"><summary>Agent setup</summary><pre id="agentCfg"></pre><button class="mini" data-copy="cfg">Copy setup</button></details>
+        </article>
       </div>
     </section>
   </main>
@@ -905,7 +933,7 @@ const LIGHTS = [
   ['Last 10', 'linear-gradient(90deg,#ff3da8,#ffd21f,#ff3da8,#ffd21f)'],
   ['Game over', 'linear-gradient(90deg,#9b4dff,#ff3da8,#9b4dff,#ff3da8)'],
 ];
-const KIND_COLOR = { basket: 'var(--yellow)', fire: 'var(--orange)', coin: 'var(--green)', start: 'var(--cyan)', over: 'var(--pink)', tix: 'var(--orange)', legend: 'var(--yellow)', sys: 'var(--muted)', sound: 'var(--purple)', light: 'var(--cyan)' };
+const KIND_COLOR = { basket: 'var(--yellow)', fire: 'var(--orange)', coin: 'var(--green)', start: 'var(--cyan)', over: 'var(--pink)', tix: 'var(--orange)', legend: 'var(--yellow)', sys: 'var(--muted)', sound: 'var(--purple)', light: 'var(--cyan)', agent: 'var(--cyan)' };
 const AV_COLORS = ['var(--green)', 'var(--orange)', 'var(--pink)', 'var(--yellow)', 'var(--cyan)', 'var(--purple)'];
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?';
 const FUN_NAMES = ['JAM', 'HOP', 'ZIG', 'NET', 'WOW', 'BAM', 'POW', 'GUS', 'REX', 'YO!'];
@@ -932,6 +960,9 @@ const bus = {
 };
 
 /* ---------- demo machine (runs when no cabinet answers) ---------- */
+const AGENT_LEVELS = ['off', 'read', 'settings', 'full'];
+const AGENT_LEVEL_NAMES = { off: 'Off', read: 'Read', settings: 'Settings', full: 'Everything' };
+const newToken = () => Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
 function createSim() {
   const day = d => new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
   const SEED_SCORES = [['ACE', 62, 2], ['ZAP', 56, 5], ['DAD', 50, 1], ['MOM', 46, 3], ['KID', 42, 0], ['BOO', 38, 6], ['POP', 34, 4], ['SKY', 30, 2], ['YAY', 26, 1], ['LOL', 22, 0]]
@@ -945,6 +976,7 @@ function createSim() {
     mode: 'attract', score: 0, time: 0, credits: 0, pos: 0.5, dir: 1, speed: 0, pause: 0, clock: 0,
     streak: [], line: [], skill: 1, nextCoin: 4, startIn: null, overFor: 0, tixLeft: 0, tixTimer: 0, tixPaid: 0,
     pending: null, legendTimer: 0, test: false, jog: 0, lamp: false, pulses: {}, t0: Date.now(),
+    agents: store.get('agents', null) || { level: 'off', auth: 'token', token: newToken() },
   };
   const emit = m => bus.emit(m);
   const save = () => { store.set('scores', S.scores); store.set('stats', S.stats); store.set('lines', S.lines); };
@@ -1085,7 +1117,7 @@ function createSim() {
   function command(c) {
     switch (c.cmd) {
       case 'hello':
-        emit({ t: 'hello', fw: 'demo 0.1', sim: true, settings: S.settings, scores: S.scores, stats: S.stats, lines: S.lines });
+        emit({ t: 'hello', fw: 'demo 0.1', sim: true, settings: S.settings, scores: S.scores, stats: S.stats, lines: S.lines, agents: S.agents });
         emit(snapshot());
         break;
       case 'settings':
@@ -1111,6 +1143,22 @@ function createSim() {
       }
       case 'sound': log(`Played sound ${String(c.track).padStart(3, '0')}`, 'sound'); break;
       case 'light': log(`Light cue: ${c.preset}`, 'light'); break;
+      case 'agents': {
+        const next = { ...S.agents };
+        if (AGENT_LEVELS.includes(c.level)) next.level = c.level;
+        if (c.auth === 'token' || c.auth === 'open') next.auth = c.auth;
+        S.agents = next;
+        store.set('agents', S.agents);
+        emit({ t: 'agents', agents: S.agents });
+        log(`Agent access: ${AGENT_LEVEL_NAMES[S.agents.level]}${S.agents.level !== 'off' && S.agents.auth === 'open' ? ', no token' : ''}`, 'agent');
+        break;
+      }
+      case 'agentsToken':
+        S.agents = { ...S.agents, token: newToken() };
+        store.set('agents', S.agents);
+        emit({ t: 'agents', agents: S.agents });
+        log('New agent token; the old one stopped working', 'agent');
+        break;
     }
   }
   setInterval(tick, 25);
@@ -1633,6 +1681,67 @@ function renderSys(m) {
     <dt>Wi-Fi</dt><dd><span class="bars">${bars}</span>${esc(m.rssi ?? '?')} dBm</dd>
     <dt>Free memory</dt><dd>${+m.heap ? Math.round(m.heap / 1024) + ' KB' : '?'}</dd>
     <dt>Address</dt><dd>${esc(m.ip || location.host || '?')}</dd>`;
+  if (m.ip && m.ip !== ui.ip) { ui.ip = m.ip; renderAgents(ui.agents); }
+}
+
+/* ---------- agents ---------- */
+const AGENT_NOTES = {
+  off: 'Agents can\'t connect.',
+  read: 'Agents can see status, settings, scores, stats and recent events. They can\'t change anything.',
+  settings: 'Agents can also change house rules and the hoop routine, comp a game, play sounds and run light cues.',
+  full: 'Agents can also use the test bench: stop the game, run the hoop motor, pay tickets and click the counters. Keep hands clear of the hoop.',
+};
+function agentUrl() { return `http://${ui.ip || location.host || 'dunxx.local'}/mcp`; }
+function agentSetup(token) {
+  const a = ui.agents, url = agentUrl(), open = a.auth === 'open';
+  const header = open ? '' : ` --header "Authorization: Bearer ${token}"`;
+  const json = { mcpServers: { 'mini-dunxx': { type: 'http', url, ...(open ? {} : { headers: { Authorization: `Bearer ${token}` } }) } } };
+  return `Claude Code:\nclaude mcp add --transport http mini-dunxx ${url}${header}\n\nOther MCP clients (JSON config):\n${JSON.stringify(json, null, 2)}`;
+}
+function renderAgents(a) {
+  if (!a) return;
+  ui.agents = a;
+  $$('#agentLevel .chip').forEach(b => { const on = b.dataset.level === a.level; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  const open = a.auth === 'open', off = a.level === 'off';
+  const note = $('#agentNote');
+  note.textContent = AGENT_NOTES[a.level] + (link.sim ? ' This is the demo machine, so no agent can reach it; run node web/mcp/demo-server.mjs to try one.' : '');
+  note.classList.toggle('warn', a.level === 'full');
+  $('#agentAuth').checked = !open;
+  setText($('#authNote'), open ? 'Off: anyone on your Wi-Fi can use agent access.' : 'Agents send this token with every request.');
+  $('#authNote').classList.toggle('warn', open && !off);
+  $('#tokenRow').hidden = open;
+  setText($('#agentUrl'), agentUrl());
+  setText($('#agentToken'), ui.showToken ? a.token : '•'.repeat(8) + a.token.slice(-4));
+  setText($('#showToken'), ui.showToken ? 'Hide' : 'Show');
+  setText($('#agentCfg'), agentSetup(ui.showToken || open ? a.token : '<token>'));
+}
+function copyText(text, btn) {
+  const done = () => { const was = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = was; }, 1200); };
+  const fallback = () => {
+    const t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(t); t.select();
+    try { if (document.execCommand('copy')) done(); } catch {}
+    t.remove();
+  };
+  if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+}
+function buildAgents() {
+  $('#agentLevel').innerHTML = AGENT_LEVELS.map(l => `<button class="chip" role="radio" aria-checked="false" data-level="${l}">${AGENT_LEVEL_NAMES[l]}</button>`).join('');
+  $$('#agentLevel .chip').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.level === 'full' && !confirm('Everything lets agents stop a game, run the hoop motor and pay tickets. Turn it on?')) return;
+    link.send({ cmd: 'agents', level: b.dataset.level });
+  }));
+  $('#agentAuth').addEventListener('change', e => {
+    if (!e.target.checked && !confirm('Without a token, anything on your Wi-Fi can use agent access. Turn the token off?')) { e.target.checked = true; return; }
+    link.send({ cmd: 'agents', auth: e.target.checked ? 'token' : 'open' });
+  });
+  $('#showToken').addEventListener('click', () => { ui.showToken = !ui.showToken; renderAgents(ui.agents); });
+  $('#newToken').addEventListener('click', () => { if (confirm('Make a new token? Agents using the old one will stop working until you give them the new one.')) link.send({ cmd: 'agentsToken' }); });
+  $$('.agents [data-copy]').forEach(b => b.addEventListener('click', () => {
+    if (!ui.agents) return;
+    copyText({ url: agentUrl(), token: ui.agents.token, cfg: agentSetup(ui.agents.token) }[b.dataset.copy], b);
+  }));
 }
 
 /* ---------- showtime ---------- */
@@ -1748,7 +1857,7 @@ bus.on('hello', m => {
   ui.fw = m.fw;
   setText($('#fw'), m.sim ? 'demo' : m.fw);
   applySettings(m.settings || {});
-  renderScores(m.scores); renderStats(m.stats); renderLines(m.lines);
+  renderScores(m.scores); renderStats(m.stats); renderLines(m.lines); renderAgents(m.agents);
   feed(m.sim ? 'No cabinet found, so a demo machine is playing. Open this page from the ESP32 to go live.' : `Connected to the cabinet (${m.fw})`, 'sys');
 });
 bus.on('settings', m => applySettings(m.settings, ui.saving));
@@ -1782,6 +1891,7 @@ bus.on('stats', m => renderStats(m.stats));
 bus.on('io', renderIO);
 bus.on('sys', renderSys);
 bus.on('log', m => feed(m.text, m.kind || 'sys'));
+bus.on('agents', m => renderAgents(m.agents));
 
 /* ---------- frame loop ---------- */
 let lastFrame = performance.now();
@@ -1811,7 +1921,7 @@ function frame(now) {
 function init() {
   makeSeg($('#segScore'), 3); makeSeg($('#segTime'), 2); makeSeg($('#segHi'), 3);
   makeSeg($('#stScore'), 3); makeSeg($('#stTime'), 2);
-  buildRadar(); buildLab(); buildRules(); buildLife(); buildGarage(); buildSpin();
+  buildRadar(); buildLab(); buildRules(); buildLife(); buildGarage(); buildAgents(); buildSpin();
   renderState(ui.state); renderScores([]); renderStats({}); renderSys({});
   fx.cv = $('#fx'); fx.ctx = fx.cv.getContext('2d'); fxResize();
   addEventListener('resize', () => { fxResize(); moveInk(); });

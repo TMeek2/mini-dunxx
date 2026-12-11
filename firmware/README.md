@@ -12,6 +12,7 @@ Not written yet. This is the plan; contributions are welcome.
 - Serves [the control page](../web/) gzipped from LittleFS and speaks [the protocol](../web/PROTOCOL.md) over a WebSocket at `/ws`.
 - Saves settings, the top-10 board and lifetime stats to flash.
 - Sends WLED presets to an optional second ESP32 running the lights.
+- Serves agent access over MCP at `/mcp` and answers as `dunxx.local` over mDNS ([web/MCP.md](../web/MCP.md)).
 
 ## Suggested stack
 
@@ -41,3 +42,4 @@ The pin map is in the [wiring guide](../docs/hardware/wiring.md#esp32-s3-pin-map
 - Stop the motor if the encoder doesn't change for longer than one full traverse should take.
 - Stop the motor if test-bench `jog` commands stop arriving for 300 ms.
 - Start with the motor off after a reset or crash.
+- Agent access starts off. Agent hardware commands need test mode, and an agent jog stops after 2 seconds at most.

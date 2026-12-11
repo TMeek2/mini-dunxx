@@ -16,6 +16,7 @@ You get:
 - **A parts list** that comes to a little under $300, mostly from Amazon.
 - **A hoop motor upgrade** for worn, grinding gearmotors.
 - **Dunxx HQ**, an animated control page the ESP32 serves on your Wi-Fi. It has a live scoreboard, a hoop radar, a curve editor for the hoop's speed, a top-10 board with arcade initials, a test bench and a full-screen scoreboard for a TV. It runs a demo machine when no cabinet is connected, so you can [try it now](https://tmeek2.github.io/mini-dunxx/web/).
+- **Agent access over MCP**, off by default: an assistant on your network can read the machine, change settings or use the test bench, at the level you pick ([web/MCP.md](web/MCP.md)).
 - **Firmware** that runs the game. This is the next step and isn't written yet.
 
 ![The control page in demo mode: scoreboard, hoop radar and play-by-play](docs/images/control-page.jpg)

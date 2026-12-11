@@ -1,6 +1,6 @@
 # Dunxx HQ protocol
 
-`web/index.html` is the whole control page: one file, no build step, about 27 KB gzipped. The ESP32 serves it gzipped from LittleFS at `/`, and the page talks to the firmware over one WebSocket at `/ws`. Every message is a JSON object.
+`web/index.html` is the whole control page: one file, no build step, about 41 KB gzipped. The ESP32 serves it gzipped from LittleFS at `/`, and the page talks to the firmware over one WebSocket at `/ws`. Every message is a JSON object.
 
 When no cabinet answers within 2.5 seconds, or the page is opened as a file, with `?demo`, or from GitHub Pages, a simulated machine runs inside the page. The simulator speaks this same protocol, so it doubles as the reference for the firmware.
 
@@ -8,7 +8,7 @@ When no cabinet answers within 2.5 seconds, or the page is opened as a file, wit
 
 | `t` | Fields | When |
 |---|---|---|
-| `hello` | `fw`, `settings`, `scores`, `stats`, `lines`, optional `sim` | Reply to the `hello` command |
+| `hello` | `fw`, `settings`, `scores`, `stats`, `lines`, `agents`, optional `sim` | Reply to the `hello` command |
 | `state` | `mode` (`attract`, `game`, `over`, `test`), `score`, `time` (seconds left, float), `len`, `credits`, `freePlay`, `hi` (`{name, score}` or null), `today` (`{games, tickets, best}`) | 10 times a second |
 | `hoop` | `pos` (0 left to 1 right), `dir` (1 or -1), `speed` (motor duty, 0–100) | 20 times a second |
 | `io` | `in` (bits 0–7: coin 1, coin 2, start, ticket sense, basket, RE1, RE2, RE3), `out` (bits 0–3: start lamp, ticket motor, ticket counter, coin counter) | 10 times a second |
@@ -23,7 +23,8 @@ When no cabinet answers within 2.5 seconds, or the page is opened as a file, wit
 | `stats` | `stats` (`{games, baskets, tickets, coins, hoopFt}`) | After a game and every few seconds |
 | `settings` | `settings` | After any save, to every connected page; the page that saved treats it as its acknowledgement |
 | `sys` | `up` (seconds), `rssi`, `heap`, `ip` | Every few seconds |
-| `log` | `text`, `kind` | Anything worth a line in Play by Play |
+| `log` | `text`, `kind` | Anything worth a line in Play by Play; `kind` is `agent` for changes an agent made |
+| `agents` | `agents` (`{level, auth, token}`, see below) | After any change to agent access, to every connected page |
 
 ## Page to firmware
 
@@ -39,6 +40,8 @@ When no cabinet answers within 2.5 seconds, or the page is opened as a file, wit
 | `pulse` | `ch` (`tixMotor`, `tixCounter`, `coinCounter`) | Test mode only: one ticket, or one counter click |
 | `sound` | `track` (1–8) | Play a DFPlayer track |
 | `light` | `preset` (name) | Send a WLED preset |
+| `agents` | optional `level`, optional `auth` | Change agent access and save it; reply with `agents`. Unknown values are ignored |
+| `agentsToken` | | Make a new agent token, which ends the old one; reply with `agents` |
 
 The firmware must stop the motor on its own if a `jog` stream goes quiet, such as when a phone locks mid-jog. A 300 ms timeout is enough.
 
@@ -58,6 +61,16 @@ The firmware must stop the motor on its own if a `jog` stream goes quiet, such a
 | `chaos` | 8 | Chance of a random direction flip, 0–100 |
 | `edgePause` | 10 | Pause at each end, 0–100 (100 = 0.8 s) |
 | `preset` | `Ramp It Up` | Label only |
+
+## Agent access
+
+| Key | Default | Meaning |
+|---|---|---|
+| `level` | `off` | `off`, `read`, `settings` or `full`: what agents can do over MCP |
+| `auth` | `token` | `token` to require `Authorization: Bearer <token>`, or `open` |
+| `token` | random | 32 hex characters, made on the cabinet |
+
+The MCP endpoint itself is described in [MCP.md](MCP.md).
 
 ## Still to settle on real hardware
 
