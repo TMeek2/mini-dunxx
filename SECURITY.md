@@ -4,6 +4,7 @@ The control page and firmware are meant for a home network. The control page has
 
 - Keep the cabinet on a trusted network. Don't forward a port to it from the internet.
 - If you run it somewhere public, such as an event or a shop, put it on its own network or turn off the web server in the firmware.
+- Agent access over MCP is off until you turn it on, and needs a token by default. The token keeps agents you didn't set up out; it doesn't stop someone on your Wi-Fi, who can read it from the control page. Details are in [web/MCP.md](web/MCP.md).
 
 ## Reporting a problem
 

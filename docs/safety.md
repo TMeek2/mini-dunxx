@@ -26,3 +26,5 @@ This project rewires a machine that plugs into the wall and has a motor that mov
 ## The network
 
 The control page has no login. Keep the cabinet on your home network, and don't forward a port to it from the internet. See [SECURITY.md](../SECURITY.md).
+
+If you let an agent use the **Everything** access level, it can stop a game, run the hoop motor and pay tickets without anyone at the machine. Leave agents at Settings or lower unless you're standing next to the cabinet.
