@@ -341,23 +341,31 @@ html:not([data-style=cabinet]) .col.cur .ch{border-color:var(--yellow);box-shado
 html:not([data-style=cabinet]) .ch.flip{animation:flip .18s ease-out}
 @keyframes flip{from{transform:rotateX(80deg)}}
 @media(prefers-reduced-motion:reduce){html:not([data-style=cabinet]) *,html:not([data-style=cabinet]) *::before,html:not([data-style=cabinet]) *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-html:not([data-style=cabinet]) .agents code{font-family:var(--mono);font-size:13px;color:var(--ink);word-break:break-all}
+html:not([data-style=cabinet]) .agents code{font-family:var(--mono);font-size:13px;color:var(--ink);overflow-wrap:anywhere}
 html:not([data-style=cabinet]) .agent-note{margin:-2px 0 10px;font-size:14px;color:var(--muted)}
 html:not([data-style=cabinet]) .agents .warn{color:var(--orange)}
 html:not([data-style=cabinet]) .agents [hidden]{display:none}
 html:not([data-style=cabinet]) .agents .rng{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+html:not([data-style=cabinet]) .agents .row{flex-wrap:wrap}
+html:not([data-style=cabinet]) .agents .row .lbl{flex:1 1 12em;min-width:0}
+html:not([data-style=cabinet]) .agents .row .mini{margin:0}
+html:not([data-style=cabinet]) #agentToken{white-space:nowrap}
 html:not([data-style=cabinet]) .agent-cfg{margin-top:12px}
 html:not([data-style=cabinet]) .agent-cfg summary{cursor:pointer;font-weight:700}
-html:not([data-style=cabinet]) .agent-cfg pre{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-all}
+html:not([data-style=cabinet]) .agent-cfg pre{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-family:var(--mono);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 html:not([data-style=cabinet]) .c-only,html[data-style=cabinet] .o-only{display:none}
-html[data-style=cabinet] .agents code{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink);word-break:break-all}
+html[data-style=cabinet] .agents code{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
 html[data-style=cabinet] .agent-note{margin:-2px 0 10px;font-size:14px;color:var(--muted)}
 html[data-style=cabinet] .agents .warn{color:#a3140d;font-weight:700}
 html[data-style=cabinet] .agents [hidden]{display:none}
 html[data-style=cabinet] .agents .rng{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+html[data-style=cabinet] .agents .row{flex-wrap:wrap}
+html[data-style=cabinet] .agents .row .lbl{flex:1 1 12em;min-width:0}
+html[data-style=cabinet] .agents .row .mini{margin:0}
+html[data-style=cabinet] #agentToken{white-space:nowrap}
 html[data-style=cabinet] .agent-cfg{margin-top:12px}
 html[data-style=cabinet] .agent-cfg summary{cursor:pointer;font-family:var(--mono);font-weight:700}
-html[data-style=cabinet] .agent-cfg pre{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#160c22;color:#fff8ec;border:var(--edge);font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-all}
+html[data-style=cabinet] .agent-cfg pre{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#160c22;color:#fff8ec;border:var(--edge);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 html[data-style=cabinet]{--lam:#a57fd8;--lam2:#b896e6;--paper:#fff8ec;--wash:#efe5fa;--line:#cdb8ea;--line2:#d8cbe9;
   --bg:#111;--ink:#111;--muted:#4a3a60;--dim:#5e4d75;
   --purple:#a57fd8;--grape:#6b3fb0;--blue:#1f4fc8;--go:#2a8a35;
@@ -830,14 +838,14 @@ html[data-style=cabinet] .ch.flip{animation:c-flip .18s ease-out}
         <article class="card agents">
           <div class="card-h"><h2>Agents</h2><span class="meta">MCP over your Wi-Fi</span></div>
           <p class="lede">Let an assistant on your network read the machine or change it. Pick how much it can do, then give it the address and token below.</p>
-          <div class="chips" id="agentLevel" role="radiogroup" aria-label="What agents can do"></div>
+          <div class="chips" id="agentLevel" role="group" aria-label="What agents can do"></div>
           <p class="agent-note" id="agentNote"></p>
           <div class="rows">
             <div class="row"><span class="lbl">Require a token<small id="authNote"></small></span><label class="switch"><input type="checkbox" id="agentAuth" aria-label="Require a token"><span></span></label></div>
-            <div class="row"><span class="lbl">Address<small><code id="agentUrl"></code></small></span><button class="mini" data-copy="url">Copy</button></div>
+            <div class="row"><span class="lbl">Address<small><code id="agentUrl"></code> or <code>http://dunxx.local/mcp</code></small></span><button class="mini" data-copy="url">Copy</button></div>
             <div class="row" id="tokenRow"><span class="lbl">Token<small><code id="agentToken"></code></small></span><span class="rng"><button class="mini" id="showToken">Show</button><button class="mini" data-copy="token">Copy</button><button class="mini" id="newToken">New token</button></span></div>
           </div>
-          <details class="agent-cfg"><summary>Agent setup</summary><pre id="agentCfg"></pre><button class="mini" data-copy="cfg">Copy setup</button></details>
+          <details class="agent-cfg"><summary>Agent setup</summary><pre id="agentCfg"></pre><button class="mini" data-copy="cfg">Copy setup with token</button></details>
         </article>
       </div>
     </section>
@@ -1091,7 +1099,7 @@ function createSim() {
     if (S.pending) { S.legendTimer -= dt; if (S.legendTimer <= 0) addLegend(FUN_NAMES[Math.floor(Math.random() * FUN_NAMES.length)]); }
     if (S.overFor > 7 && S.tixLeft === 0 && !S.pending) { S.mode = 'attract'; S.nextCoin = 6 + Math.random() * 8; }
   }
-  let last = performance.now(), acc20 = 0, acc10 = 0, acc5 = 0;
+  let last = performance.now(), acc20 = 0, acc10 = 0, acc5 = 5;
   function tick() {
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000);
     last = now; S.clock += dt;
@@ -1701,10 +1709,10 @@ function agentSetup(token) {
 function renderAgents(a) {
   if (!a) return;
   ui.agents = a;
-  $$('#agentLevel .chip').forEach(b => { const on = b.dataset.level === a.level; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  $$('#agentLevel .chip').forEach(b => { const on = b.dataset.level === a.level; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const open = a.auth === 'open', off = a.level === 'off';
   const note = $('#agentNote');
-  note.textContent = AGENT_NOTES[a.level] + (link.sim ? ' This is the demo machine, so no agent can reach it; run node web/mcp/demo-server.mjs to try one.' : '');
+  note.textContent = AGENT_NOTES[a.level] + (link.sim ? ' This is the demo machine, so no agent can reach it. web/MCP.md in the repo shows how to try one.' : '');
   note.classList.toggle('warn', a.level === 'full');
   $('#agentAuth').checked = !open;
   setText($('#authNote'), open ? 'Off: anyone on your Wi-Fi can use agent access.' : 'Agents send this token with every request.');
@@ -1716,7 +1724,8 @@ function renderAgents(a) {
   setText($('#agentCfg'), agentSetup(ui.showToken || open ? a.token : '<token>'));
 }
 function copyText(text, btn) {
-  const done = () => { const was = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = was; }, 1200); };
+  const label = btn.dataset.label ||= btn.textContent;
+  const done = () => { btn.textContent = 'Copied'; clearTimeout(btn.copiedTimer); btn.copiedTimer = setTimeout(() => { btn.textContent = label; }, 1200); };
   const fallback = () => {
     const t = document.createElement('textarea');
     t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0';
@@ -1727,8 +1736,9 @@ function copyText(text, btn) {
   if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
 }
 function buildAgents() {
-  $('#agentLevel').innerHTML = AGENT_LEVELS.map(l => `<button class="chip" role="radio" aria-checked="false" data-level="${l}">${AGENT_LEVEL_NAMES[l]}</button>`).join('');
+  $('#agentLevel').innerHTML = AGENT_LEVELS.map(l => `<button class="chip" aria-pressed="false" data-level="${l}">${AGENT_LEVEL_NAMES[l]}</button>`).join('');
   $$('#agentLevel .chip').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.level === ui.agents?.level) return;
     if (b.dataset.level === 'full' && !confirm('Everything lets agents stop a game, run the hoop motor and pay tickets. Turn it on?')) return;
     link.send({ cmd: 'agents', level: b.dataset.level });
   }));

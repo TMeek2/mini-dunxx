@@ -36,7 +36,7 @@ const EVENT_TEXT = {
   log: m => m.text,
 };
 
-export function startDemo({ port = 8765, host = '127.0.0.1', level = 'settings', auth = 'token', token = randomBytes(16).toString('hex') } = {}) {
+export async function startDemo({ port = 8765, host = '127.0.0.1', level = 'settings', auth = 'token', token = randomBytes(16).toString('hex') } = {}) {
   const { createSim, bus, stop } = loadSim();
   const v = { events: [], fw: 'demo 0.1' };
   const remember = k => m => { v[k] = m; };
@@ -51,21 +51,35 @@ export function startDemo({ port = 8765, host = '127.0.0.1', level = 'settings',
   });
   const sim = createSim();
   sim.send({ cmd: 'hello' });
-  const machine = { view: () => v, send: c => sim.send(c), log: text => bus.emit({ t: 'log', text, kind: 'agent' }) };
+  const until = async (test, ms) => {
+    for (const end = Date.now() + ms; !test(); await new Promise(r => setTimeout(r, 20))) if (Date.now() > end) return false;
+    return true;
+  };
+  const machine = { view: () => v, send: c => sim.send(c), log: text => bus.emit({ t: 'log', text, kind: 'agent' }), until };
   const agents = { level, auth, token };
 
   const server = createServer((req, res) => {
-    let body = '', size = 0;
-    req.on('data', d => { size += d.length; if (size <= MAX_BODY + 1) body += d; });
+    const chunks = [];
+    let size = 0;
+    req.on('data', d => {
+      size += d.length;
+      if (size <= MAX_BODY) chunks.push(d);
+      else if (!res.headersSent) res.writeHead(413, { 'Content-Type': 'application/json', Connection: 'close' }).end('{"error":"Request too large"}', () => req.destroy());
+    });
     req.on('end', async () => {
-      const out = await handleHttp({ method: req.method, path: new URL(req.url, 'http://x').pathname, headers: req.headers, body }, { machine, agents, version: v.fw });
-      res.writeHead(out.status, out.headers).end(out.body);
+      if (res.headersSent) return;
+      try {
+        const out = await handleHttp({ method: req.method, path: req.url.split('?')[0], headers: req.headers, body: Buffer.concat(chunks).toString('utf8') }, { machine, agents, version: v.fw });
+        res.writeHead(out.status, out.headers).end(out.body);
+      } catch {
+        if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'application/json' }).end('{"error":"Internal error"}');
+      }
     });
   });
-  return new Promise(resolve => server.listen(port, host, () => {
-    const { port: p } = server.address();
-    resolve({ url: `http://${host === '0.0.0.0' ? 'localhost' : host}:${p}/mcp`, agents, machine, close: () => new Promise(r => { stop(); server.closeAllConnections(); server.close(r); }) });
-  }));
+  await until(() => v.settings && v.state, 2000);
+  await new Promise(r => server.listen(port, host, r));
+  const shown = host === '0.0.0.0' || host === '::' ? 'localhost' : host.includes(':') ? `[${host}]` : host;
+  return { url: `http://${shown}:${server.address().port}/mcp`, agents, machine, close: () => new Promise(r => { stop(); server.closeAllConnections(); server.close(r); }) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

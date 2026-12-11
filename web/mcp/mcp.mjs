@@ -10,13 +10,14 @@ const INPUT_BITS = ['coin1', 'coin2', 'start', 'ticketSense', 'basket', 're1', '
 const OUTPUT_BITS = ['startLamp', 'ticketMotor', 'ticketCounter', 'coinCounter'];
 export const LIGHT_CUES = ['Attract', 'Game on', 'Basket flash', 'On fire', 'Last 10', 'Game over'];
 
-// Ranges match the page's RULES; a test keeps them in step.
+// [min, max, step], matching the page's RULES; a test keeps them in step.
 export const SETTING_LIMITS = {
-  gameLen: [15, 90], ptsPerBasket: [1, 5], ptsPerTicket: [1, 20], minTix: [0, 10], maxTix: [5, 100],
-  coinsPerGame: [1, 4], streakWindow: [2, 8], volume: [0, 30], chaos: [0, 100], edgePause: [0, 100],
+  gameLen: [15, 90, 5], ptsPerBasket: [1, 5, 1], ptsPerTicket: [1, 20, 1], minTix: [0, 10, 1], maxTix: [5, 100, 5],
+  coinsPerGame: [1, 4, 1], streakWindow: [2, 8, 1], volume: [0, 30, 1], chaos: [0, 100, 1], edgePause: [0, 100, 1],
 };
 
 const int = (min, max, description) => ({ type: 'integer', minimum: min, maximum: max, description });
+const step = (min, max, by) => by > 1 ? { ...int(min, max), multipleOf: by } : int(min, max);
 const none = { type: 'object', properties: {}, additionalProperties: false };
 
 const TOOLS = [
@@ -32,7 +33,7 @@ const TOOLS = [
     inputSchema: {
       type: 'object', additionalProperties: false, minProperties: 1,
       properties: {
-        ...Object.fromEntries(Object.entries(SETTING_LIMITS).map(([k, [a, b]]) => [k, int(a, b)])),
+        ...Object.fromEntries(Object.entries(SETTING_LIMITS).map(([k, [a, b, by]]) => [k, step(a, b, by)])),
         freePlay: { type: 'boolean', description: 'No coins needed' },
         curve: { type: 'array', items: int(0, 100), minItems: 5, maxItems: 5, description: 'Hoop speed in % at the start, 1/4, 1/2, 3/4 and end of a game' },
         preset: { type: 'string', maxLength: 24, description: 'Name shown for the hoop routine' },
@@ -57,8 +58,8 @@ const bits = (n, names) => Object.fromEntries(names.map((k, i) => [k, !!(n >> i 
 function checkArgs(tool, args) {
   const s = tool.inputSchema;
   if (args === null || typeof args !== 'object' || Array.isArray(args)) return 'arguments must be an object';
-  for (const k of Object.keys(args)) if (!s.properties[k]) return `unknown argument "${k}"`;
-  for (const k of s.required || []) if (!(k in args)) return `missing "${k}"`;
+  for (const k of Object.keys(args)) if (!Object.hasOwn(s.properties, k)) return `unknown argument "${k}"`;
+  for (const k of s.required || []) if (!Object.hasOwn(args, k)) return `missing "${k}"`;
   if (s.minProperties && Object.keys(args).length < s.minProperties) return 'send at least one setting';
   for (const [k, v] of Object.entries(args)) {
     const p = s.properties[k];
@@ -72,6 +73,7 @@ function valueProblem(p, v) {
   if (p.type === 'integer') {
     if (!Number.isInteger(v)) return 'must be a whole number';
     if (v < p.minimum || v > p.maximum) return `must be ${p.minimum} to ${p.maximum}`;
+    if (p.multipleOf && v % p.multipleOf) return `must be a multiple of ${p.multipleOf}`;
   } else if (p.type === 'boolean') {
     if (typeof v !== 'boolean') return 'must be true or false';
   } else if (p.type === 'string') {
@@ -88,11 +90,23 @@ function valueProblem(p, v) {
 const ok = data => ({ content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data });
 const fail = text => ({ content: [{ type: 'text', text }], isError: true });
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const CHANGES = new Set(['update_settings', 'comp_credit', 'set_test_mode', 'jog_hoop', 'set_start_lamp', 'pulse_output']);
 
-// machine: { view() -> latest snapshot, send(cmd) -> sends a protocol command, log(text) -> Play by Play line }
-async function run(machine, name, args) {
+// Changes run one at a time, so two agents (or one agent calling in parallel) can't interleave.
+function serial(machine, fn) {
+  const next = (machine.chain || Promise.resolve()).then(fn);
+  machine.chain = next.catch(() => {});
+  return next;
+}
+
+// machine: { view() -> latest snapshot, send(cmd), log(text) -> Play by Play line,
+//            until(test, ms) -> true once test() holds, false after ms }
+// level() -> the access level right now, which the owner can lower at any time.
+async function run(machine, name, args, level) {
   const v = machine.view();
   const inTest = v.state?.mode === 'test';
+  if (CHANGES.has(name) && !v.settings) return fail('The machine is still starting up. Try again in a second.');
   const needTest = () => fail('The machine is not in test mode. Call set_test_mode with on: true first; it stops the game.');
   switch (name) {
     case 'get_status': return ok({
@@ -113,19 +127,34 @@ async function run(machine, name, args) {
       }
       const settings = { ...v.settings, ...args };
       machine.send({ cmd: 'settings', settings });
+      if (!await machine.until(() => Object.entries(args).every(([k, x]) => same(machine.view().settings?.[k], x)), 2000)) return fail('The machine didn\'t confirm the change. Check get_settings before trying again.');
       machine.log(`Agent changed ${Object.keys(args).join(', ')}`);
-      return ok({ saved: args, settings });
+      return ok({ saved: args, settings: machine.view().settings });
     }
     case 'comp_credit': machine.send({ cmd: 'credit' }); machine.log('Agent comped a game'); return ok({ done: true });
     case 'play_sound': machine.send({ cmd: 'sound', track: args.track }); return ok({ done: true });
     case 'light_cue': machine.send({ cmd: 'light', preset: args.cue }); return ok({ done: true });
-    case 'set_test_mode': machine.send({ cmd: 'test', on: args.on }); machine.log(`Agent turned test mode ${args.on ? 'on' : 'off'}`); return ok({ testMode: args.on });
+    case 'set_test_mode': {
+      machine.send({ cmd: 'test', on: args.on });
+      if (!await machine.until(() => (machine.view().state?.mode === 'test') === args.on, 2000)) return fail('The machine didn\'t confirm the test mode change. Check get_status.');
+      machine.log(`Agent turned test mode ${args.on ? 'on' : 'off'}`);
+      return ok({ testMode: args.on });
+    }
     case 'jog_hoop': {
       if (!inTest) return needTest();
       machine.log(`Agent jogged the hoop at ${args.speed}% for ${args.ms} ms`);
+      const allowed = () => machine.view().state?.mode === 'test' && level() === 'full';
       const end = Date.now() + args.ms;
-      while (Date.now() < end) { machine.send({ cmd: 'jog', speed: args.speed }); await wait(Math.min(100, end - Date.now())); }
+      let cut = false;
+      while (Date.now() < end) {
+        if (!allowed()) { cut = true; break; }
+        machine.send({ cmd: 'jog', speed: args.speed });
+        await wait(Math.min(100, end - Date.now()));
+      }
       machine.send({ cmd: 'jog', speed: 0 });
+      const stopped = await machine.until(() => machine.view().hoop?.speed === 0, 1000);
+      if (cut) return fail('Stopped early: test mode ended or agent access was lowered.');
+      if (!stopped) return fail('Sent stop, but the machine still reports the motor running. Check get_status.');
       return ok({ stopped: true, position: machine.view().hoop?.pos });
     }
     case 'set_start_lamp': if (!inTest) return needTest(); machine.send({ cmd: 'lamp', on: args.on }); return ok({ lamp: args.on });
@@ -137,10 +166,11 @@ async function run(machine, name, args) {
 const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
 // One JSON-RPC message in, one response out (null for a notification).
-export async function handleMessage(msg, { machine, level, version }) {
+export async function handleMessage(msg, { machine, level, getLevel = () => level, version }) {
   if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return rpcError(msg?.id, -32600, 'Invalid request');
-  const notification = !('id' in msg);
-  const reply = result => notification ? null : { jsonrpc: '2.0', id: msg.id, result };
+  // A notification never gets an answer, so nothing that changes the machine runs from one.
+  if (!Object.hasOwn(msg, 'id')) return null;
+  const reply = result => ({ jsonrpc: '2.0', id: msg.id, result });
   const p = msg.params || {};
   switch (msg.method) {
     case 'initialize': {
@@ -149,7 +179,7 @@ export async function handleMessage(msg, { machine, level, version }) {
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'mini-dunxx', title: 'Mini Dunxx cabinet', version },
-        instructions: `A kids' arcade basketball machine. Access level: ${level}. Read tools are safe any time. Settings changes take effect on the next game. Hardware tools need test mode, which stops the game; people may be playing, so check get_status first.`,
+        instructions: `A kids' arcade basketball machine. Access level: ${level}. Read tools are safe any time. Settings changes apply right away, including to a game in progress. Hardware tools need test mode, which stops the game; people may be playing, so check get_status first.`,
       });
     }
     case 'ping': return reply({});
@@ -161,10 +191,10 @@ export async function handleMessage(msg, { machine, level, version }) {
       const args = p.arguments ?? {};
       const bad = checkArgs(tool, args);
       if (bad) return reply(fail(`Not done: ${bad}.`));
-      return reply(await run(machine, tool.name, args));
+      const go = () => run(machine, tool.name, args, getLevel);
+      return reply(await (CHANGES.has(tool.name) ? serial(machine, go) : go()));
     }
   }
-  if (notification) return null;
   return rpcError(msg.id, -32601, `Method not found: ${msg.method}`);
 }
 
@@ -173,12 +203,12 @@ export async function handleHttp({ method, path, headers, body }, { machine, age
   const json = (status, data, extra = {}) => ({ status, headers: { 'Content-Type': 'application/json', ...extra }, body: data === null ? '' : JSON.stringify(data) });
   if (path !== '/mcp') return json(404, { error: 'Not found' });
   if (method !== 'POST') return json(405, { error: 'Use POST' }, { Allow: 'POST' });
-  if (!localHost(headers.host)) return json(403, { error: 'Use the cabinet\'s IP address or its .local name' });
-  const origin = headers.origin;
-  if (origin) {
-    let host;
-    try { host = new URL(origin).host; } catch { host = null; }
-    if (host !== headers.host) return json(403, { error: 'Requests from web pages on other sites are refused' });
+  const host = hostOf(headers.host);
+  if (!localHost(host)) return json(403, { error: 'Use the cabinet\'s IP address or its .local name' });
+  if (headers.origin) {
+    let from;
+    try { from = hostOf(new URL(headers.origin).host); } catch { from = null; }
+    if (from !== host) return json(403, { error: 'Requests from web pages on other sites are refused' });
   }
   if (agents.level === 'off') return json(403, { error: 'Agent access is off. Turn it on in the control page\'s Garage tab.' });
   if (agents.auth !== 'open') {
@@ -189,14 +219,15 @@ export async function handleHttp({ method, path, headers, body }, { machine, age
   let msg;
   try { msg = JSON.parse(body); } catch { return json(400, rpcError(null, -32700, 'Parse error')); }
   if (Array.isArray(msg)) return json(400, rpcError(null, -32600, 'Batches are not supported'));
-  const out = await handleMessage(msg, { machine, level: agents.level, version });
+  const out = await handleMessage(msg, { machine, level: agents.level, getLevel: () => agents.level, version });
   return out ? json(200, out) : json(202, null);
 }
 
 // A web page that rebinds its own domain to the cabinet sends that domain as Host,
 // so only names a home network uses are accepted: IP addresses, localhost and .local.
+const hostOf = h => String(h || '').toLowerCase().replace(/:80$/, '');
 function localHost(host) {
-  const name = String(host || '').toLowerCase().replace(/:\d+$/, '');
+  const name = host.replace(/:\d+$/, '');
   return /^\d{1,3}(\.\d{1,3}){3}$/.test(name) || /^\[[0-9a-f:.]+\]$/.test(name) || name === 'localhost' || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.local$/.test(name);
 }
 
