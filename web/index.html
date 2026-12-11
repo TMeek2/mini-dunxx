@@ -1713,8 +1713,7 @@ function renderAgents(a) {
   $$('#agentLevel .chip').forEach(b => { const on = b.dataset.level === a.level; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const open = a.auth === 'open', off = a.level === 'off';
   const note = $('#agentNote');
-  note.textContent = AGENT_NOTES[a.level] + (link.sim ? ' This is the demo machine, so no agent can reach it. web/MCP.md in the repo shows how to try one.' : '');
-  note.classList.toggle('warn', a.level === 'full');
+  note.innerHTML = `<span class="${a.level === 'full' ? 'warn' : ''}">${esc(AGENT_NOTES[a.level])}</span>${link.sim ? ' This is the demo machine, so no agent can reach it. web/MCP.md in the repo shows how to try one.' : ''}`;
   $('#agentAuth').checked = !open;
   setText($('#authNote'), open ? 'Off: anyone on your Wi-Fi can use agent access.' : 'Agents send this token with every request.');
   $('#authNote').classList.toggle('warn', open && !off);

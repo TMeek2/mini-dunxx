@@ -114,6 +114,7 @@ async function run(machine, name, args, level, stillAllowed = () => true) {
   const changes = v.modeChanges;
   const hardwareOk = () => machine.view().modeChanges === changes && machine.view().state?.mode === 'test' && level() === 'full' && stillAllowed();
   const stoppedEarly = () => fail('Stopped early: test mode ended or agent access changed.');
+  const sentUnconfirmed = what => { machine.log(`Agent ${what} (not confirmed)`); return fail('Sent, but test mode ended or agent access changed before the machine confirmed it. Check get_status before trying again.'); };
   switch (name) {
     case 'get_status': return ok({
       mode: v.state?.mode, score: v.state?.score, timeLeft: v.state?.time, gameLength: v.state?.len,
@@ -144,8 +145,8 @@ async function run(machine, name, args, level, stillAllowed = () => true) {
       machine.log('Agent comped a game');
       return ok({ done: true, credits: machine.view().state?.credits });
     }
-    case 'play_sound': machine.send({ cmd: 'sound', track: args.track }); return ok({ done: true });
-    case 'light_cue': machine.send({ cmd: 'light', preset: args.cue }); return ok({ done: true });
+    case 'play_sound': machine.send({ cmd: 'sound', track: args.track }); machine.log(`Agent played sound ${args.track}`); return ok({ done: true });
+    case 'light_cue': machine.send({ cmd: 'light', preset: args.cue }); machine.log(`Agent ran light cue ${args.cue}`); return ok({ done: true });
     case 'set_test_mode': {
       machine.send({ cmd: 'test', on: args.on });
       if (!await machine.until(() => (machine.view().state?.mode === 'test') === args.on, 2000)) return fail('The machine didn\'t confirm the test mode change. Check get_status.');
@@ -154,7 +155,6 @@ async function run(machine, name, args, level, stillAllowed = () => true) {
     }
     case 'jog_hoop': {
       if (!inTest) return needTest();
-      machine.log(`Agent jogged the hoop at ${args.speed}% for ${args.ms} ms`);
       const end = Date.now() + args.ms;
       while (Date.now() < end && hardwareOk()) {
         machine.send({ cmd: 'jog', speed: args.speed });
@@ -162,8 +162,10 @@ async function run(machine, name, args, level, stillAllowed = () => true) {
       }
       const seq = machine.view().hoopSeq;
       machine.send({ cmd: 'jog', speed: 0 });
-      if (!hardwareOk()) return stoppedEarly();
+      const ranFor = args.ms - Math.max(0, end - Date.now());
+      if (!hardwareOk()) { machine.log(`Agent jog at ${args.speed}% stopped early after ${ranFor} ms`); return stoppedEarly(); }
       const stopped = await machine.until(() => !hardwareOk() || (machine.view().hoopSeq >= seq + 2 && machine.view().hoop?.speed === 0), 1000);
+      machine.log(`Agent jogged the hoop at ${args.speed}% for ${args.ms} ms`);
       if (!hardwareOk()) return stoppedEarly();
       if (!stopped) return fail('Sent stop, but the machine still reports the motor running. Check get_status.');
       return ok({ stopped: true, position: machine.view().hoop?.pos });
@@ -174,7 +176,7 @@ async function run(machine, name, args, level, stillAllowed = () => true) {
       const seq = v.ioSeq;
       machine.send({ cmd: 'lamp', on: args.on });
       const confirmed = await machine.until(() => !hardwareOk() || (machine.view().ioSeq >= seq + 2 && !!(machine.view().io.out & 1) === args.on), 2000);
-      if (!hardwareOk()) return stoppedEarly();
+      if (!hardwareOk()) return sentUnconfirmed(`turned the start lamp ${args.on ? 'on' : 'off'}`);
       if (!confirmed) return fail('The machine didn\'t confirm the lamp change. Check get_status.');
       machine.log(`Agent turned the start lamp ${args.on ? 'on' : 'off'}`);
       return ok({ lamp: args.on });
@@ -189,7 +191,7 @@ async function run(machine, name, args, level, stillAllowed = () => true) {
       const seq = machine.view().ioSeq;
       machine.send({ cmd: 'pulse', ch: args.output });
       const confirmed = await machine.until(() => !hardwareOk() || (machine.view().ioSeq > seq && machine.view().io.out & bit), 2000);
-      if (!hardwareOk()) return stoppedEarly();
+      if (!hardwareOk()) return sentUnconfirmed(`pulsed ${args.output}`);
       if (!confirmed) return fail('The machine didn\'t confirm the pulse. Check get_status before trying again.');
       machine.log(`Agent pulsed ${args.output}`);
       return ok({ done: true });

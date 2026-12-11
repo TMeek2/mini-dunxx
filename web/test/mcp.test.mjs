@@ -361,3 +361,18 @@ test('leaving test mode while a jog confirms its stop is reported at once, not a
   assert.match(r.content[0].text, /Stopped early/);
   assert.ok(Date.now() - t0 < 600);
 });
+
+test('when access changes after a pulse or lamp command was sent, the reply says it was sent, not stopped', async () => {
+  const d = await demo({ level: 'full', auth: 'open' });
+  await d.call('set_test_mode', { on: true });
+  const realSend = d.machine.send;
+  d.machine.send = c => { realSend(c); if (c.cmd === 'pulse' || c.cmd === 'lamp') setTimeout(() => { d.agents.level = 'settings'; }, 45); };
+  const pulse = await d.call('pulse_output', { output: 'tixMotor' });
+  assert.match(pulse.content[0].text, /Sent, but/);
+  d.agents.level = 'full';
+  const lamp = await d.call('set_start_lamp', { on: true });
+  assert.match(lamp.content[0].text, /Sent, but/);
+  d.machine.send = realSend;
+  const events = (await d.call('get_recent_events', { limit: 50 })).structuredContent.events.map(e => e.text);
+  assert.ok(events.includes('Agent pulsed tixMotor (not confirmed)'));
+});
