@@ -8,6 +8,10 @@ Open `index.html` in a browser. Opened as a file, with `?demo`, or from GitHub P
 
 The firmware and the page talk through the messages in [PROTOCOL.md](PROTOCOL.md). The demo machine speaks the same protocol, so it's also the reference for the firmware.
 
+## Two styles
+
+The page has two looks while we decide which to keep: the original dark neon one, and a cabinet one that matches the new artwork (lavender laminate, yellow bubble lettering, red LED score panel). The link at the bottom of the page switches between them, and the browser remembers the choice. `?style=cabinet` or `?style=original` in the address picks one directly. The original is the default.
+
 ## Test it
 
 Needs Node.js 22 or newer.
@@ -20,6 +24,6 @@ The tests check that the script parses, then run the demo machine for ten simula
 
 ## Serving it from the ESP32
 
-Gzip the file and put it in the LittleFS image as `/index.html.gz`. Serve it with `Content-Encoding: gzip`. It's about 31 KB gzipped.
+Gzip the file and put it in the LittleFS image as `/index.html.gz`. Serve it with `Content-Encoding: gzip`. It's about 38 KB gzipped while it carries both styles.
 
 The page loads its fonts from Google Fonts and falls back to system fonts when the cabinet has no internet. To work fully offline, put subset WOFF2 files in LittleFS and point the `@font-face` rules at them.
