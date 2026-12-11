@@ -52,7 +52,7 @@ The tool names, descriptions and input schemas are in [mcp/mcp.mjs](mcp/mcp.mjs)
 ## Security
 
 - **Token.** By default every request needs `Authorization: Bearer <token>`. The token is 32 random hex characters, made on the cabinet and saved to flash. "New token" on the Agents card replaces it, and agents with the old one get 401. You can turn the token off if you trust everything on your network.
-- **Web pages can't use it.** A request with an `Origin` header whose host isn't the cabinet's own gets 403. This stops a web page you visit from calling the cabinet from your browser (DNS rebinding).
+- **Web pages can't use it.** The `Host` header must be an IP address, `localhost` or a `.local` name, and a request with an `Origin` header for any other host gets 403. Together these stop a web page you visit from calling the cabinet through your browser, including by pointing its own domain at the cabinet's address (DNS rebinding). They hold even with the token turned off.
 - **The control page itself has no login.** Anyone who can open the control page can read the token from the Agents card. The token keeps agents you didn't set up from connecting; it doesn't protect the cabinet from people on your Wi-Fi. See [SECURITY.md](../SECURITY.md).
 - Agent changes show up in Play by Play, so you can see what an agent did.
 

@@ -173,6 +173,7 @@ export async function handleHttp({ method, path, headers, body }, { machine, age
   const json = (status, data, extra = {}) => ({ status, headers: { 'Content-Type': 'application/json', ...extra }, body: data === null ? '' : JSON.stringify(data) });
   if (path !== '/mcp') return json(404, { error: 'Not found' });
   if (method !== 'POST') return json(405, { error: 'Use POST' }, { Allow: 'POST' });
+  if (!localHost(headers.host)) return json(403, { error: 'Use the cabinet\'s IP address or its .local name' });
   const origin = headers.origin;
   if (origin) {
     let host;
@@ -190,6 +191,13 @@ export async function handleHttp({ method, path, headers, body }, { machine, age
   if (Array.isArray(msg)) return json(400, rpcError(null, -32600, 'Batches are not supported'));
   const out = await handleMessage(msg, { machine, level: agents.level, version });
   return out ? json(200, out) : json(202, null);
+}
+
+// A web page that rebinds its own domain to the cabinet sends that domain as Host,
+// so only names a home network uses are accepted: IP addresses, localhost and .local.
+function localHost(host) {
+  const name = String(host || '').toLowerCase().replace(/:\d+$/, '');
+  return /^\d{1,3}(\.\d{1,3}){3}$/.test(name) || /^\[[0-9a-f:.]+\]$/.test(name) || name === 'localhost' || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.local$/.test(name);
 }
 
 function sameToken(a, b) {

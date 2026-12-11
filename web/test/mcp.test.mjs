@@ -2,6 +2,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { request } from 'node:http';
 import { startDemo } from '../mcp/demo-server.mjs';
 import { SETTING_LIMITS } from '../mcp/mcp.mjs';
 
@@ -73,6 +74,19 @@ test('requests from a web page on another site are refused', async () => {
   assert.equal((await d.post(body, { Origin: 'http://evil.example' })).status, 403);
   assert.equal((await d.post(body, { Origin: new URL(d.url).origin })).status, 200);
   assert.equal((await fetch(d.url)).status, 405);
+});
+
+test('a site that rebinds its own name to the cabinet is refused, even when the token is off', async () => {
+  const d = await demo({ level: 'full', auth: 'open' });
+  const { port } = new URL(d.url);
+  const send = host => new Promise((resolve, reject) => {
+    const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+    const req = request({ host: '127.0.0.1', port, path: '/mcp', method: 'POST', headers: { Host: host, Origin: `http://${host}`, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } }, res => { res.resume(); resolve(res.statusCode); });
+    req.on('error', reject);
+    req.end(body);
+  });
+  assert.equal(await send(`evil.example:${port}`), 403);
+  for (const host of [`127.0.0.1:${port}`, `localhost:${port}`, `dunxx.local:${port}`, `192.168.1.77`]) assert.equal(await send(host), 200, host);
 });
 
 test('update_settings checks values and saves the change', async () => {
