@@ -331,3 +331,33 @@ test('back-to-back ticket pulses each wait for their own pulse', async () => {
   clearInterval(timer);
   assert.equal(edges, 2);
 });
+
+test('a ticket pulse waiting for the previous one is dropped if access changes meanwhile', async () => {
+  for (const change of [a => { a.level = 'off'; }, a => { a.level = 'settings'; }, a => { a.token = 'rotated-token-000'; }]) {
+    const d = await demo({ level: 'full' });
+    await d.call('set_test_mode', { on: true });
+    let edges = 0, high = false;
+    const timer = setInterval(() => { const on = !!(d.machine.view().io.out & 2); if (on && !high) edges++; high = on; }, 10);
+    await d.call('pulse_output', { output: 'tixMotor' });
+    const second = d.call('pulse_output', { output: 'tixMotor' });
+    await wait(50);
+    change(d.agents);
+    const r = await second;
+    await wait(700);
+    clearInterval(timer);
+    assert.equal(r.isError, true);
+    assert.equal(edges, 1, 'a second ticket was paid after access changed');
+  }
+});
+
+test('leaving test mode while a jog confirms its stop is reported at once, not as a runaway motor', async () => {
+  const d = await demo({ level: 'full', auth: 'open' });
+  await d.call('set_test_mode', { on: true });
+  const t0 = Date.now();
+  const jog = d.call('jog_hoop', { speed: 80, ms: 100 });
+  await wait(115);
+  d.machine.send({ cmd: 'test', on: false });
+  const r = await jog;
+  assert.match(r.content[0].text, /Stopped early/);
+  assert.ok(Date.now() - t0 < 600);
+});

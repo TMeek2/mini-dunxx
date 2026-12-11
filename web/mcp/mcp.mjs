@@ -109,6 +109,11 @@ async function run(machine, name, args, level, stillAllowed = () => true) {
   const inTest = v.state?.mode === 'test';
   if (CHANGES.has(name) && !v.settings) return fail('The machine is still starting up. Try again in a second.');
   const needTest = () => fail('The machine is not in test mode. Call set_test_mode with on: true first; it stops the game.');
+  // Hardware runs only while nothing has changed since the call started: still in the same
+  // test mode session, still at the Everything level, and the caller's access still valid.
+  const changes = v.modeChanges;
+  const hardwareOk = () => machine.view().modeChanges === changes && machine.view().state?.mode === 'test' && level() === 'full' && stillAllowed();
+  const stoppedEarly = () => fail('Stopped early: test mode ended or agent access changed.');
   switch (name) {
     case 'get_status': return ok({
       mode: v.state?.mode, score: v.state?.score, timeLeft: v.state?.time, gameLength: v.state?.len,
@@ -137,7 +142,7 @@ async function run(machine, name, args, level, stillAllowed = () => true) {
       machine.send({ cmd: 'credit' });
       if (!await machine.until(() => machine.view().comps > before, 2000)) return fail('The machine didn\'t confirm the credit. Check get_status before trying again.');
       machine.log('Agent comped a game');
-      return ok({ done: true });
+      return ok({ done: true, credits: machine.view().state?.credits });
     }
     case 'play_sound': machine.send({ cmd: 'sound', track: args.track }); return ok({ done: true });
     case 'light_cue': machine.send({ cmd: 'light', preset: args.cue }); return ok({ done: true });
@@ -150,38 +155,42 @@ async function run(machine, name, args, level, stillAllowed = () => true) {
     case 'jog_hoop': {
       if (!inTest) return needTest();
       machine.log(`Agent jogged the hoop at ${args.speed}% for ${args.ms} ms`);
-      const changes = v.modeChanges;
-      const allowed = () => machine.view().modeChanges === changes && machine.view().state?.mode === 'test' && level() === 'full' && stillAllowed();
       const end = Date.now() + args.ms;
-      let cut = false;
-      while (Date.now() < end) {
-        if (!allowed()) { cut = true; break; }
+      while (Date.now() < end && hardwareOk()) {
         machine.send({ cmd: 'jog', speed: args.speed });
         await wait(Math.min(100, end - Date.now()));
       }
-      if (!allowed()) cut = true;
       const seq = machine.view().hoopSeq;
       machine.send({ cmd: 'jog', speed: 0 });
-      if (cut) return fail('Stopped early: test mode ended or agent access was lowered.');
-      const stopped = await machine.until(() => machine.view().hoopSeq >= seq + 2 && machine.view().hoop?.speed === 0, 1000);
+      if (!hardwareOk()) return stoppedEarly();
+      const stopped = await machine.until(() => !hardwareOk() || (machine.view().hoopSeq >= seq + 2 && machine.view().hoop?.speed === 0), 1000);
+      if (!hardwareOk()) return stoppedEarly();
       if (!stopped) return fail('Sent stop, but the machine still reports the motor running. Check get_status.');
       return ok({ stopped: true, position: machine.view().hoop?.pos });
     }
     case 'set_start_lamp': {
       if (!inTest) return needTest();
+      if (!hardwareOk()) return stoppedEarly();
       const seq = v.ioSeq;
       machine.send({ cmd: 'lamp', on: args.on });
-      if (!await machine.until(() => machine.view().ioSeq >= seq + 2 && !!(machine.view().io.out & 1) === args.on, 2000)) return fail('The machine didn\'t confirm the lamp change. Check get_status.');
+      const confirmed = await machine.until(() => !hardwareOk() || (machine.view().ioSeq >= seq + 2 && !!(machine.view().io.out & 1) === args.on), 2000);
+      if (!hardwareOk()) return stoppedEarly();
+      if (!confirmed) return fail('The machine didn\'t confirm the lamp change. Check get_status.');
+      machine.log(`Agent turned the start lamp ${args.on ? 'on' : 'off'}`);
       return ok({ lamp: args.on });
     }
     case 'pulse_output': {
       if (!inTest) return needTest();
       const bit = 1 << OUTPUT_CHANNELS.indexOf(args.output);
       // Wait for any earlier pulse on this output to finish, so the one confirmed is the one sent.
-      if (!await machine.until(() => !(machine.view().io?.out & bit), 2000)) return fail('That output is still busy. Try again in a moment.');
+      const idle = await machine.until(() => !hardwareOk() || !(machine.view().io?.out & bit), 2000);
+      if (!hardwareOk()) return stoppedEarly();
+      if (!idle) return fail('That output is still busy. Try again in a moment.');
       const seq = machine.view().ioSeq;
       machine.send({ cmd: 'pulse', ch: args.output });
-      if (!await machine.until(() => machine.view().ioSeq > seq && machine.view().io.out & bit, 2000)) return fail('The machine didn\'t confirm the pulse. Check get_status before trying again.');
+      const confirmed = await machine.until(() => !hardwareOk() || (machine.view().ioSeq > seq && machine.view().io.out & bit), 2000);
+      if (!hardwareOk()) return stoppedEarly();
+      if (!confirmed) return fail('The machine didn\'t confirm the pulse. Check get_status before trying again.');
       machine.log(`Agent pulsed ${args.output}`);
       return ok({ done: true });
     }

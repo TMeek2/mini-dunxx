@@ -12,7 +12,7 @@ When no cabinet answers within 2.5 seconds, or the page is opened as a file, wit
 | `state` | `mode` (`attract`, `game`, `over`, `test`), `score`, `time` (seconds left, float), `len`, `credits`, `freePlay`, `hi` (`{name, score}` or null), `today` (`{games, tickets, best}`) | 10 times a second |
 | `hoop` | `pos` (0 left to 1 right), `dir` (1 or -1), `speed` (motor duty, 0–100) | 20 times a second |
 | `io` | `in` (bits 0–7: coin 1, coin 2, start, ticket sense, basket, RE1, RE2, RE3), `out` (bits 0–3: start lamp, ticket motor, ticket counter, coin counter) | 10 times a second |
-| `coin` | `slot` (1, 2, or 0 for a credit comped from the page), `credits` | Coin accepted |
+| `coin` | `slot` (1, 2, or 0 for a credit comped from a control page or an agent), `credits` | Coin accepted |
 | `start` | `credits` | Game starts |
 | `basket` | `score`, `pos` (hoop position at the make), `streak` (makes inside the on-fire window) | Every basket |
 | `over` | `score`, `tickets` | Game ends |
