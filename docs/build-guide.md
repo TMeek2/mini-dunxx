@@ -134,7 +134,7 @@ The [parts list](hardware/bill-of-materials.md) separates these from the origina
 **Parts**. One FNK0099, the FNK0091, USB-C data cable, computer and meter. For an early USB test only, you may use a bare YEJMKJ spare.
 
 1. With everything unpowered, read the [outer terminal labels](hardware/connections.md#carrier). Count 20 pins per side on the Lite. Compare each row end to end. The antenna goes up and the USB connectors down. Both pin rows must line up without bending. Never insert the longer YEJMKJ board, even offset. The terminal labels would point to the wrong pins.
-2. Check the [5 V path](hardware/connections.md#power-path) while the breakout is empty. Keep the 7 to 12 V jack empty. On the documented V1.1 board leave the 5 V screw unpowered. Use USB for these first tests.
+2. Check the [5 V path](hardware/connections.md#power-path) while the breakout is empty. Keep the 7 to 12 V jack empty. Leave the 5 V screw empty on V1.1, on an unknown revision and on every revision during USB tests. A different revision needs explicit input approval and the empty-board checks before any screw feed.
 3. With the controller **out** of the breakout, connect just the UART USB port. Check that the serial port appears. Measure 3V3 to GND. Run [8.1](#81-load-the-test-sketch) now. Remove USB. A bench spare stops here.
 4. Seat the Lite fully with all pins aligned. With other wiring absent, reconnect only USB. Check L01 to R20 for 3.3 V. Repeat the serial test. Disconnect before wiring.
 
@@ -375,11 +375,14 @@ Use the termination specified for each inlet, fuse holder and switch. Use rated 
 
 **Parts**. Checked converter, F6, F, A and module supply leads.
 
-1. Land the converter input on F1 and T−2. Run its output through F6 to F.E1 and the output return to F.E2. Verify the [return arrangement](hardware/connections.md#low-voltage-fan-out-on-f) with a meter. Feed both HCT buffers, D pull-ups, player and bridge logic from F. Use the [controller feed check](hardware/connections.md#power-path) separately.
-2. Feed A J1 from FNK0091 L01. Take A N1 to opto VCC. Join opto GND to logic return. Keep F H3 insulated during USB tests. Never feed the board from USB and the external 5 V pin together.
-3. Connect the prepared individual feeds only at their source ends for now. Label and insulate their free ends or park them in unplugged screw plugs. Keep the converter output separate from the controller while checking it.
+1. With every source removed, land the converter input on F1 and T−2. Run its output through F6 to F.E1 and the output return to F.E2. Leave the controller, bridge, USB, sensors and door disconnected so they cannot create an accidental return.
+2. C2 and D need a common return to T−. Test the converter's two return leads in Ω mode both ways. If the maker identifies a common return and you measure near lead resistance, leave T−7 empty. For a confirmed isolated output, use the [T−7 bond](hardware/connections.md#low-voltage-fan-out-on-f) only if the maker permits it. If the return is unknown, the readings disagree or bonding is prohibited, stop. Use a compatible converter for this circuit.
+3. Connect F.E. Measure F.E2 to T−1. Require a steady reading close to lead resistance, under 1 Ω extra. A brief beep, open circuit or variable reading fails. Never use the USB shield, chassis or earth as a DC return.
+4. Feed both HCT buffers, D pull-ups, player and bridge logic from F. Use the [controller feed check](hardware/connections.md#power-path) separately.
+5. Feed A J1 from FNK0091 L01. Take A N1 to opto VCC. Join opto GND to logic return. Keep F H3 insulated during USB tests. Never feed the board from USB and the external 5 V pin together.
+6. Keep the individual module feeds disconnected at the load ends until phase 7. Label and insulate their free ends or park them in unplugged screw plugs. Keep the converter output separate from the controller while checking it.
 
-**Check before moving on**. Every 5 V load traces to F6, including the bridge **logic** supply. No motor load goes through F. The ESP32, player, chips and cabinet loads can all stay disconnected for the first voltage check.
+**Check before moving on**. Every converter-fed load traces to F6, including the bridge **logic** supply. F.E2 reaches T−1 without USB. No motor load goes through F. The ESP32, player, chips and cabinet loads can all stay disconnected for the first voltage check.
 
 ## 6. Wire the signals
 
@@ -421,7 +424,8 @@ Use the termination specified for each inlet, fuse holder and switch. Use rated 
 
 1. On the bench, use only an isolated current-limited DC source. For the installed route complete 4 and 5.1 first. Never apply AC with the cabinet open. Arrange protected, labeled external low-voltage test points first.
 2. With all sources unplugged, remove output loads, board plugs and ICs. Check polarity, earth sign-off if using AC, covers and individual fuse values. A capacitor may give a brief beep while charging on the meter. A steady near-zero reading between a positive rail and return means stop.
-3. Fit F0 alone. Test TP1. Switch off, wait for 0 V and add F1 for TP2 and TP3. Repeat with F6 and the empty F, B, C1, C2 and D wiring for TP4. Keep the player, controller and opto out. Power down between every change.
+3. Fit F0 alone. Test TP1. Switch off, wait for 0 V and add F1 for TP2 and TP3.
+4. Before TP4, disconnect power, verify zero volts and plug F.E back in. Attach the empty logic boards. With USB, bridge, door and sensors still off the circuit, check C2 and D socket pin 9 to T−1 for under 1 Ω extra. Fix an open or unstable return before fitting F6. Then power up for TP4. Keep the player, controller and opto out. Power down between every change.
 
 | Test | Red clip | Black clip | Expected DC | Actual |
 |---|---|---|---|---|

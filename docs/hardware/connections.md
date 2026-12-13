@@ -51,7 +51,7 @@ Use **two** 12-position strips. Number them 1 through 12 from the marked end. Fi
 | 4 | T+4 → F3 → F.F1, L to T | T−4 → F.F2, L to T |
 | 5 | T+5 → F4 → F display feed pad, L to S | T−5 → F display return pad, L to S |
 | 6 | T+6 → F5 → disconnect → B+, L to T via rated switch terminals | T−6 → B−, L to T |
-| 7 | Empty and covered. | Only for a verified isolated output that permits bonding. Use 18 AWG black, L to W at the OUT− join below. Otherwise leave empty. |
+| 7 | Empty and covered. | Leave empty for a converter with a common return. For an isolated output approved for bonding, connect T−7 to the OUT− join below with 18 AWG black, L to W. Otherwise stop. |
 | 8 to 12 | No front lugs. Covered, still live when powered. | No front lugs. Covered return. |
 
 Use 18 AWG black on returns 2 to 6. Take each holder tail directly to the bus. It must withstand the upstream protection. Keep 16 AWG tails short, outside hot bundles and rated for 10 A. Factory holder tails stay intact where possible. To change gauge, join the protected tail and the downstream lead **W to W** in a rated two-port lever connector. Use matched insulated switch crimps where a device has tabs. Never stack two loose wires in a clamp. Keep LRS 5 (−V) and 7 (+V) covered and empty.
@@ -61,7 +61,7 @@ Use 18 AWG black on returns 2 to 6. Take each holder tail directly to the bus. I
 | Source | Destination and end treatment |
 |---|---|
 | DIANN OUT+ yellow | W to F6 input tail W, F6 output to F.E1 T, with a W to W transition if needed |
-| DIANN OUT− black | W to W, 18 AWG to F.E2 T. Only if the converter is isolated and permits bonding, use one three-port 221-413 to join OUT−, F.E2 and T−7. Check continuity before adding a bond. |
+| DIANN OUT− black | W to W, 18 AWG to F.E2 T. For an isolated converter that allows bonding, use one three-port 221-413 to join OUT−, F.E2 and T−7. A common return to T− is mandatory for C2 and D. If bonding is prohibited or unclear, replace the converter before proceeding. Run the [return test](../build-guide.md#53-distribute-5-v-and-33-v). |
 | F door +12 V and return pads | Feed P2-4/5 and P2-6/13 only after proving the splices. Use the separate door landings below. F door + also feeds C2 pin 10, S to S. |
 | F.F1 sensors +12 V, F.F2 return | Feed P3-7/10 via F.C. Eight individual red S to T wires go to the eight opto plus terminals for sinking mode. One red S to S wire goes to D pin 10. |
 | F display pads | Feed P4-5/6 via F.D. Keep disconnected until verified. |
