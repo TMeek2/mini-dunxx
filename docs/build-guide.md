@@ -428,7 +428,7 @@ Use the termination specified for each inlet, fuse holder and switch. Use rated 
 
 1. On the bench, leave the cabinet unplugged and use an isolated current-limited DC source. For the installed route complete 4 and 5.1 first. Never apply AC with the cabinet open. Arrange protected, labeled external low-voltage test points first.
 2. With all sources unplugged, remove output loads, board plugs and ICs. Check polarity, earth sign-off if using AC, covers and individual fuse values. A capacitor may give a brief beep while charging on the meter. A steady near-zero reading between a positive rail and return means stop.
-3. Fit F0 alone. Test TP1. Switch off, wait for 0 V and add F1 for TP2 and TP3. If you are checking the converter alone, stop after TP3 and power down.
+3. Fit F0 alone. Test TP1. Switch off, wait for 0 V and add F1 for TP2 and TP3. If you are checking the converter alone, stop after TP3 and power down. Wait for the [capacitors on B, C1 and F](hardware/perfboards.md#stock) before TP4.
 4. Before TP4, disconnect power, verify zero volts and plug F.E back in. Attach the empty logic boards. With USB, bridge, door and sensors still off the circuit, check C2 and D socket pin 9 to T−1 for under 1 Ω extra. If either return is open or unstable, stop and repeat [5.3](#53-distribute-5-v-and-33-v).
 5. When both returns pass, keep power off and **fit the 2 A blade at F6**. Keep the player, controller and opto out. Power up for TP4. Power down between every change.
 
@@ -453,7 +453,7 @@ These are commissioning targets. Use the device limits as hard stops. A reading 
 
 **Parts**. Tested boards, Lite and breakout, USB cable, verified sensors, player, resistors and meter.
 
-Use only the branches you have wired and checked. Mark skipped readings pending. With the four original holders you can test the 5 V path and add F3. Leave F2, F4 and F5 disconnected.
+Use only the branches you have wired and checked. Mark skipped readings pending. With the four original holders and correct blades you can test the 5 V path and add F3. For that setup leave F2, F4 and F5 disconnected.
 
 | If this branch is absent | Skip these checks |
 |---|---|

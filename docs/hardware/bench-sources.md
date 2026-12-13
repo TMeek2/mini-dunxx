@@ -73,6 +73,7 @@ These references use the public files at `5304a1d`. Keep any earlier printout se
 | `docs/safety.md:11,17`, `docs/hardware/connections.md:23`, `docs/hardware/wiring-map.html:293,359` | Identify both converter pairs. Verify the DC return in 5.3. Keep chassis, earth and speaker leads out of it. Select new AC protection for the installed load. |
 | `docs/machines/ice-mini-dunxx.md:36,41-42,65`, `docs/machines/adding-a-machine.md:20`, `docs/hardware/wiring-map.html:340,353,366` | Use D.2 for the basket signal. Verify the second switch, display and dispenser. The ESP32 drives the display through B. |
 | `firmware/README.md:33,42`, `docs/hardware/hoop-motor.md:52` | Keep the actual ticket feed and hoop disconnected during diagnostics. Never reconnect the dead board for travel timing. |
+| `web/PROTOCOL.md:3,14,40,46`, `web/index.html:928`, `web/MCP.md:3-5` | The simulator uses `tixMotor` for the dispenser command. The label cannot identify P2-11. The USB sketch does not host the page or accept network commands. |
 
 ### Original plan
 
