@@ -181,8 +181,8 @@ img { max-width: 100%; }
   <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
   <div class="wrap">
     <h1>Mini Dunxx Rewire Map</h1>
-    <p class="warn"><b>Trace functions here. Wire from the <a href="connections.md">connection sheets</a>.</b> This view omits intermediate parts. Unplug the cabinet. Never put 12 V on P3-5. Removing the main board removes the AC fuse. Read the <a href="../build-guide.md">bench guide</a> first.</p>
-    <p class="lede"><b>Tap a wire, pin or row</b> to trace a signal from the HP2001X plugs to the Freenove Lite. Verify every lead before cutting. The cabinet firmware is still pending.</p>
+    <p class="warn"><b>Trace functions here. Wire from the <a href="connections.md">connection sheets</a>.</b> This view omits intermediate parts. Unplug the cabinet. Never put 12 V on P3-5. Removing the main board removes the AC fuse and both DC fuses. Read the <a href="../build-guide.md">bench guide</a> first.</p>
+    <p class="lede"><b>Tap a wire, pin or row</b> to trace a signal from the HP2001X plugs to the Freenove Lite. Use only the 40-pin Lite in the FNK0091. Keep 44-pin spares on USB. Verify every lead before cutting. Game firmware is still pending.</p>
   </div>
 </header>
 
@@ -226,9 +226,9 @@ img { max-width: 100%; }
           <dt>M+</dt><dd>Verified P3-1/2 pair via one pigtail, phase 9 only</dd>
           <dt>M−</dt><dd>Verified P3-3/4 pair via one pigtail, phase 9 only</dd>
           <dt>B+</dt><dd>F5 and disconnect. Leave open.</dd>
-          <dt>B−</dt><dd>GND strip (18 AWG)</dd>
-          <dt>VCC</dt><dd>5V</dd>
-          <dt>GND</dt><dd>GND strip</dd>
+          <dt>B−</dt><dd>T−6, 18 AWG for the installed bridge in phase 9</dd>
+          <dt>VCC</dt><dd>F6 via F, 5 V logic</dd>
+          <dt>GND</dt><dd>F logic return</dd>
           <dt>R_EN, L_EN</dt><dd>B pins 13 and 12, separately buffered from GPIO14</dd>
           <dt>RPWM</dt><dd>B pin 15 from GPIO12</dd>
           <dt>LPWM</dt><dd>B pin 14 from GPIO13</dd>
@@ -238,9 +238,9 @@ img { max-width: 100%; }
       <div class="term c-snd">
         <h3>DFPlayer Mini</h3>
         <dl>
-          <dt>VCC</dt><dd>5V</dd>
-          <dt>GND</dt><dd>GND strip</dd>
-          <dt>RX</dt><dd>1kΩ resistor, then ESP32 GPIO 41</dd>
+          <dt>VCC</dt><dd>5 V via F6, 100 µF on E</dd>
+          <dt>GND</dt><dd>Both grounds to E2.2, then F logic return</dd>
+          <dt>RX</dt><dd>GPIO41 through one 1 kΩ resistor on A</dd>
           <dt>SPK1</dt><dd>P2-7 (speaker +)</dd>
           <dt>SPK2</dt><dd>P2-10 (speaker −)</dd>
           <dt>Card</dt><dd>microSD, 32GB or smaller, FAT32</dd>
@@ -252,7 +252,7 @@ img { max-width: 100%; }
           <dt>Input pairs</dt><dd>Individual + and − terminals. Verify input rating and polarity.</dd>
           <dt>IN1–IN8</dt><dd>1 to 3 dry switches. Qualify 4 to 8 first. P3-5 goes through D to IN5.</dd>
           <dt>Output VCC</dt><dd>ESP32 3V3</dd>
-          <dt>Output GND</dt><dd>GND strip</dd>
+          <dt>Output GND</dt><dd>F logic return</dd>
           <dt>OUT1–OUT8</dt><dd>Via A and 3.3 V pull-ups to GPIO 4, 5, 6, 7, 15, 16, 17, 18</dd>
         </dl>
       </div>
@@ -262,41 +262,42 @@ img { max-width: 100%; }
   <section aria-labelledby="t-power">
     <h2 id="t-power">Power</h2>
     <div class="chain"><span>Verified line fuse, switch, neutral and earth (5.1)</span><i>→</i><span>Guarded LRS-150-12</span><i>→</i><span>+V through F0, 10 A</span><i>→</i><span>Branch fuses</span></div>
-    <p class="warn"><b>Keep the cord unplugged until a qualified installer checks the protected AC path and 115/230 selector.</b> Start on isolated, current-limited DC.</p>
+    <p class="warn"><b>Keep the cord unplugged until a qualified installer checks the protected AC path and 115/230 selector.</b> Start on USB or isolated, current-limited DC. Use the <a href="connections.md#fuses">fuse table</a> for the four-holder bench setup or all seven DC positions.</p>
     <div class="rails">
       <div class="rail c-pwr">
         <div class="src">+12V strip</div>
         <ul>
-          <li>F2 door, F3 sensors, F4 display, only after tracing</li>
-          <li>F5 to bridge B+ through disconnect, held open</li>
+          <li>F2 door, F3 sensors, F4 display. Each takes 1 A after verification.</li>
+          <li>F5 to bridge B+ through disconnect. Leave F5 empty.</li>
           <li>C2 COM from F2 and D COM from F3</li>
           <li>F3 to individual opto + terminals in sinking mode only</li>
-          <li>F1 to 12 V to 5 V converter. F6 protects its output.</li>
+          <li>F1 (2 A) to DIANN input. Verify both unmarked wire pairs first.</li>
         </ul>
       </div>
       <div class="rail" style="--c: var(--brand)">
         <div class="src">5V (from the converter)</div>
         <ul>
-          <li>Use USB alone on the controller for bench tests. Leave the jack empty.</li>
-          <li>DFPlayer VCC</li>
-          <li>74HCT245 pin 20 (VCC) and pin 1 (DIR)</li>
+          <li>DIANN output through F6 (2 A) to F. Fit 470 µF on F.</li>
+          <li>DFPlayer VCC and qualified D pull-ups</li>
+          <li>B and C1 pin 20 (VCC) and pin 1 (DIR). Fit 100 nF on each.</li>
           <li>BTS7960 VCC. Drive both enables separately via B.</li>
         </ul>
       </div>
       <div class="rail c-in">
         <div class="src">3.3V (ESP32 3V3 pin)</div>
         <ul>
+          <li>Use USB alone for the controller. Leave the jack and 5 V screw empty.</li>
           <li>Optocoupler output VCC and pull-ups on A</li>
         </ul>
       </div>
       <div class="rail c-gnd">
-        <div class="src">GND strip, shared by everything</div>
+        <div class="src">DC returns to T−</div>
         <ul>
-          <li>Mean Well V−</li>
+          <li>Verify F.E2 to T−1 without USB in 5.3. Never use chassis or earth as the DC return.</li>
           <li>Harness grounds: P2-6, P2-13, P3-10, P4-6</li>
-          <li>ESP32 GND, DFPlayer GND, converter GND</li>
-          <li>BTS7960 B− and GND</li>
-          <li>ULN2803 pin 9</li>
+          <li>F logic return to ESP32, player, opto output side and bridge logic</li>
+          <li>Bridge B− goes directly to T−6 for motion</li>
+          <li>C2 and D pin 9 to F logic return</li>
           <li>Both HCT245 pins 10 and 19. Ground B pin 9 and C1 pins 6 to 9.</li>
         </ul>
       </div>
@@ -337,33 +338,33 @@ img { max-width: 100%; }
 <script>
 const S = {
   coin1:['in','Coin 1','Optocoupler IN1','comes out on OUT1','GPIO 4','The coin switch closes to ground each time a coin drops.'],
-  coin2:['in','Coin 2','Optocoupler IN2','comes out on OUT2','GPIO 5','Second coin chute. Standard games leave it unused; wire it anyway.'],
+  coin2:['in','Coin 2','Optocoupler IN2','comes out on OUT2','GPIO 5','Use only a verified second dry contact. Isolate the wire if absent.'],
   start:['in','Start button','Optocoupler IN3','comes out on OUT3','GPIO 6','The big basketball Start button.'],
-  tixsense:['in','Ticket sense','Qualify D → IN4','comes out on OUT4','GPIO 7','Pulses once for each ticket the dispenser pushes out.'],
+  tixsense:['in','Ticket sense','Qualify D → IN4','comes out on OUT4','GPIO 7','Simulate first. Verify the detector and its polarity in 3.4. Keep the feed motor disconnected.'],
   basket:['in','Basket sense','D.2 → opto IN5','OUT5 via A','GPIO 15','Use only a qualified 5 V pull-up on the LS05 signal. Never connect it to a 12 V input pair.'],
   re1:['in','Hoop position RE1','Qualify D → IN6','comes out on OUT6','GPIO 16','One of three signals from the striped-decal sensor behind the backboard. Measure its voltage before connecting.'],
   re2:['in','Hoop position RE2','Qualify D → IN7','comes out on OUT7','GPIO 17','Second hoop-position signal. Measure its voltage before connecting.'],
   re3:['in','Hoop position RE3','Qualify D → IN8','comes out on OUT8','GPIO 18','Third hoop-position signal. Measure its voltage before connecting.'],
-  startlamp:['out','Start lamp','ULN2803 pin 18','via C1 channel 1','GPIO 8','Lights the Start button. The lamp’s other side should already get +12V from the harness.'],
-  tixmotor:['out','Dispenser command','C2 pin 17','via C1 and C2','GPIO 9','Keep disconnected until the control type, polarity and load pass 3.4.'],
+  startlamp:['out','Start lamp','ULN2803 pin 18','via C1 channel 1','GPIO 8','Lights the Start button. Verify the feed and cold inrush before fitting a real lamp.'],
+  tixmotor:['out','Dispenser command','C2 pin 17','via C1 and C2','GPIO 9','Keep disconnected during diagnostics. Key 2 in mode 1 pulses GPIO9. Fit a dummy resistor only. Check 3.4 and 8.3 before service.'],
   tixcount:['out','Ticket meter','ULN2803 pin 16','via C1 channel 3','GPIO 10','Clicks the ticket counter once per ticket.'],
   coincount:['out','Coin meter','ULN2803 pin 15','via C1 channel 4','GPIO 11','Clicks the coin counter once per coin.'],
   motp:['mot','Hoop motor +','BTS7960 M+','both P3-1 and P3-2 go here','GPIO 12 → B → RPWM','Turns the hoop one way. Phase 9 only. Use a rated splice and one lead to M+.'],
   motn:['mot','Hoop motor −','BTS7960 M−','both P3-3 and P3-4 go here','GPIO 13 → B → LPWM','Turns the hoop the other way. Phase 9 only. Use a rated splice and one lead to M−.'],
-  data:['disp','Display data','74HCT245 pin 18','B1, fed from A1 (pin 2)','GPIO 21','Score and hourglass data, raised from 3.3V to the 5V the display expects.'],
+  data:['disp','Display data','74HCT245 pin 18','B1, fed from A1 (pin 2)','GPIO 21','B raises data to 5 V. Leave P4 unplugged until you verify the logic family and protocol.'],
   clock:['disp','Display clock','74HCT245 pin 17','B2, fed from A2 (pin 3)','GPIO 39','Clock for the display driver chips.'],
   enable:['disp','Display enable','74HCT245 pin 16','B3, fed from A3 (pin 4)','GPIO 40','Tells the display to show the new data.'],
   spk1:['snd','Speaker +','DFPlayer SPK1','original speaker','GPIO 41 → 1kΩ → RX','The ESP32 sends “play track” commands to the DFPlayer on GPIO 41.'],
   spk2:['snd','Speaker −','DFPlayer SPK2','original speaker','none','Never connect either speaker wire to ground.'],
   p12:['pwr','+12V','Fused branches','F2, F3 and F4','none','Separate the door, sensor and display feeds. Leave unverified loads disconnected.'],
-  gnd:['gnd','Ground','GND strip','shared by every board','none','One common ground for everything, including the ESP32.'],
+  gnd:['gnd','DC return','T− strip','via the return for each branch','none','Check F.E2 to T−1 in 5.3 with USB disconnected. Never use the speaker, chassis or earth as a DC return.'],
   gate:['off','Old ball gate','Tape off','not connected','none','Probably the removed ball gate. Confirm with a meter, then tape both ends.'],
   bb:['off','“Ball buttons”','Leave unconnected','until you know what it does','none','The diagram labels this BALL BUTTONS. Trace it with a meter before connecting anything.'],
   key:['off','Key (no wire)','Nothing','this slot has no pin','none','The empty slot that keys the plug.']
 };
 const CATS = [['in','Inputs'],['out','Outputs'],['mot','Hoop motor'],['disp','Display'],['snd','Sound'],['pwr','+12V'],['gnd','Ground'],['off','Not used']];
 const CONN = [
-  {id:'P2', name:'Coin door', pins:[[1,'Ticket counter −','tixcount'],[2,'Coin counter −','coincount'],[3,'Start lamp','startlamp'],[4,'+12V','p12'],[5,'+12V','p12'],[6,'Ground','gnd'],[7,'Speaker +','spk1'],[8,'Key (no wire)','key'],[9,'Ticket sense','tixsense'],[10,'Speaker −','spk2'],[11,'Ticket motor','tixmotor'],[12,'Start button','start'],[13,'Ground','gnd'],[14,'Coin 2','coin2'],[15,'Coin 1','coin1']]},
+  {id:'P2', name:'Coin door', pins:[[1,'Ticket counter −','tixcount'],[2,'Coin counter −','coincount'],[3,'Start lamp','startlamp'],[4,'+12V','p12'],[5,'+12V','p12'],[6,'Ground','gnd'],[7,'Speaker +','spk1'],[8,'Key (no wire)','key'],[9,'Ticket sense','tixsense'],[10,'Speaker −','spk2'],[11,'Dispenser command','tixmotor'],[12,'Start button','start'],[13,'Ground','gnd'],[14,'Coin 2','coin2'],[15,'Coin 1','coin1']]},
   {id:'P3', name:'Basket / hoop', pins:[[1,'Hoop motor +','motp'],[2,'Hoop motor +','motp'],[3,'Hoop motor −','motn'],[4,'Hoop motor −','motn'],[5,'Basket sense','basket'],[6,'Old ball gate (verify)','gate'],[7,'+12V','p12'],[8,'Position RE1','re1'],[9,'Old ball gate (verify)','gate'],[10,'Ground','gnd'],[11,'Position RE2','re2'],[12,'Position RE3','re3']]},
   {id:'P4', name:'Display', pins:[[1,'Data','data'],[2,'Enable','enable'],[3,'Ball buttons (verify)','bb'],[4,'Clock','clock'],[5,'+12V','p12'],[6,'Ground','gnd']]}
 ];
@@ -371,9 +372,9 @@ const MODS = [
   {name:'Optocoupler board', sub:'sensors via D, outputs via A', cat:'in', rows:[['coin1','IN1','OUT1',4],['coin2','IN2','OUT2',5],['start','IN3','OUT3',6],['tixsense','IN4','OUT4',7],['basket','D → IN5','OUT5',15],['re1','IN6','OUT6',16],['re2','IN7','OUT7',17],['re3','IN8','OUT8',18]]},
   {name:'ULN2803', sub:'C2 via C1 buffer', cat:'out', rows:[['startlamp','pin 18 OUT1','pin 1 IN1',8],['tixmotor','pin 17 OUT2','pin 2 IN2',9],['tixcount','pin 16 OUT3','pin 3 IN3',10],['coincount','pin 15 OUT4','pin 4 IN4',11]]},
   {name:'BTS7960', sub:'via B, GPIO14 enables', cat:'mot', rows:[['motp','M+','RPWM',12],['motn','M−','LPWM',13]]},
-  {name:'74HCT245', sub:'3.3V up to 5V', cat:'disp', rows:[['data','pin 18 B1','pin 2 A1',21],['clock','pin 17 B2','pin 3 A2',39],['enable','pin 16 B3','pin 4 A3',40]]},
+  {name:'74HCT245', sub:'3.3 V to 5 V', cat:'disp', rows:[['data','pin 18 B1','pin 2 A1',21],['clock','pin 17 B2','pin 3 A2',39],['enable','pin 16 B3','pin 4 A3',40]]},
   {name:'DFPlayer Mini', sub:'sound', cat:'snd', rows:[['spk1','SPK1','RX via 1kΩ',41],['spk2','SPK2','',null]]},
-  {name:'Barrier strip', sub:'shared power', cat:'pwr', rows:[['p12','+12V','',null],['gnd','GND','',null]]},
+  {name:'Barrier strips', sub:'fused branches', cat:'pwr', rows:[['p12','+12V','',null],['gnd','GND','',null]]},
   {name:'Tape off', sub:'not connected', cat:'off', rows:[['gate','Old ball gate','',null],['bb','Ball buttons?','',null]]}
 ];
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -422,7 +423,7 @@ function buildDiagram() {
     wires += `<path class="wire c-${r.cat}" data-sig="${r.sig}" d="M620 ${r.y} H 790"/>`;
     boxes += `<g class="c-${r.cat}" data-sig="${r.sig}" tabindex="0"><circle cx="790" cy="${r.y}" r="3.6" class="dot"/><text x="804" y="${r.y + 4}" class="gp">GPIO ${r.g}</text><text x="976" y="${r.y + 4}" class="s" text-anchor="end">${esc(S[r.sig][1])}</text></g>`;
   }
-  ['FNK0099 on FNK0091','Also on the ESP32:', 'USB only for bench tests', '3V3 → optocoupler outputs', 'GND → GND strip'].forEach((t, i) => {
+  ['FNK0099 on FNK0091','Also on the ESP32:', 'USB only for bench tests', '3V3 → optocoupler outputs', 'GND → F logic return'].forEach((t, i) => {
     boxes += `<text x="796" y="${bottom + 22 + i * 15}" class="s">${esc(t)}</text>`;
   });
   document.getElementById('diagram').innerHTML = `<g>${wires}</g><g>${boxes}</g>`;

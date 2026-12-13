@@ -8,14 +8,14 @@
 
 ## What this is
 
-The [ICE Mini Dunxx](docs/machines/ice-mini-dunxx.md) is a kids' redemption basketball game from about 2003: a purple cabinet, a hoop that slides side to side, a score display and a ticket dispenser. When its main board dies, replacement boards are hard to find. This project swaps the board for an ESP32-S3 and a few cheap modules while reusing every original part that still works.
+The [ICE Mini Dunxx](docs/machines/ice-mini-dunxx.md) is a kids' redemption basketball game from about 2003. Its purple cabinet has a sliding hoop, a score display and a ticket dispenser. When its main board dies, replacement boards are hard to find. This project swaps the board for an ESP32-S3 and reuses the cabinet hardware that passes inspection. The ball gate is gone.
 
 You get:
 
 - **A [bench guide](docs/build-guide.md)** with a USB test sketch, printable [wiring tables](docs/hardware/connections.md) and [perfboard layouts](docs/hardware/perfboards.md).
 - **A [parts list](docs/hardware/bill-of-materials.md)** for the Freenove Lite build, including what can wait until installation.
-- **A hoop motor upgrade** for worn, grinding gearmotors.
-- **Dunxx HQ**, an animated control page the ESP32 serves on your Wi-Fi. It has a live scoreboard, a hoop radar, a curve editor for the hoop's speed, a top-10 board with arcade initials, a test bench and a full-screen scoreboard for a TV. It runs a demo machine when no cabinet is connected, so you can [try it now](https://tmeek2.github.io/mini-dunxx/web/).
+- **A [motor plan](docs/hardware/hoop-motor.md)** for checking the original gearmotor before you buy a replacement.
+- **Dunxx HQ**, a control page designed to run on your Wi-Fi once the game firmware is ready. It has a live scoreboard, a hoop radar, a curve editor for the hoop's speed, a top-10 board with arcade initials, a test bench and a full-screen scoreboard for a TV. It runs a demo machine when no cabinet is connected, so you can [try it now](https://tmeek2.github.io/mini-dunxx/web/).
 - **Agent access over MCP**, off by default: an assistant on your network can read the machine, change settings or use the test bench, at the level you pick ([web/MCP.md](web/MCP.md)).
 - **A [firmware plan](firmware/README.md)**. The game firmware is still unwritten. The bench sketch tests individual circuits.
 
@@ -26,16 +26,17 @@ You get:
 | Piece | State |
 |---|---|
 | Wiring plan | Ready for bench checks. Verify the harness before cutting. |
-| Parts | Controller and main modules ordered. Check the remaining [bench parts](docs/hardware/bill-of-materials.md#additional-parts-for-the-bench). |
+| On hand | Original modules, LRS-150-12, wire and FNK0091 breakout. Use a bare 44-pin spare for the [USB test](docs/build-guide.md#81-load-the-test-sketch). |
+| Ordered separately | Freenove FNK0099 Lite two-pack and [five bench supplies](docs/hardware/bill-of-materials.md#additional-parts-for-the-bench). Check them off on arrival. |
 | Control page and protocol | Done ([web/](web/)) |
-| Firmware | Not started ([firmware/](firmware/)) |
+| Firmware | [Serial tests](docs/hardware/bench-test.md) are available. [Game firmware](firmware/) is still planned. |
 | Hoop motor swap | Pending. No replacement motor ordered. |
 
 Progress is posted in the [build log](docs/build-log/).
 
 ## Got a different machine?
 
-The approach works for most redemption games with a dead board. Their parts are switches, lamps, a DC motor, a ticket dispenser and a serial display, and the same five modules drive all of them. Look at [Adding a machine](docs/machines/adding-a-machine.md) to map yours, then send a pull request so the next person doesn't start from scratch.
+Many redemption games share switches, lamps, motors and displays. Check each circuit before choosing a driver. Look at [Adding a machine](docs/machines/adding-a-machine.md) to map yours, then send a pull request so the next person doesn't start from scratch.
 
 ## Start here
 

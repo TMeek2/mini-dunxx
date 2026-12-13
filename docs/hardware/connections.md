@@ -20,7 +20,7 @@ Read the two end codes in order, from source to destination. All internal board 
 | H | Use a matching insulated female crimp contact in a retained housing on a header. Tug the crimp and strain-relieve the housing. A loose Dupont lead is for supervised logic tests only. |
 | X | Leave the pin empty. Individually insulate and secure any loose wire with an end cap or sealed heat shrink. Never bundle bare ends under one cap. |
 
-Use 22 AWG for board wires unless indicated. Use white for sensor signals, green for logic commands, blue for 5 V, yellow for 3.3 V, red for 12 V and black for DC return. Mark each end with the **net name**. The converter's factory yellow lead is **5 V**. Sleeve and tag it. Original colors stay on the worksheet. Reserve green/yellow striped insulation for protective earth.
+Use 22 AWG for board wires unless indicated. Use white for sensor signals, green for logic commands, blue for 5 V, yellow for 3.3 V, red for 12 V and black for DC return. Mark each end with the **net name**. In the [DIANN listing](bench-sources.md#orders), yellow is the **5 V output**. The leads here are unmarked. [Identify both pairs](../build-guide.md#13-check-the-fixed-converter) before trusting any color. Sleeve and tag them. Original colors stay on the worksheet. Reserve green/yellow striped insulation for protective earth.
 
 ## Fuses
 
@@ -37,11 +37,20 @@ These DC ratings are conservative **starting limits for this layout**. Confirm c
 | F5 | 3 A provisional ceiling, 18 AWG red | At T+6, bridge B+ through a DC-rated disconnect. **Leave out** until phase 9 qualifies the motor and a current limit. |
 | F6 | 2 A, 18 AWG blue or clearly marked red | At converter +5 V output before board F. Budget the entire 5 V load below this limit. |
 
-Use DC-rated fuses and holders with adequate interrupt capacity for the source. Put each holder at its feed. Keep any unfused stub short and protected at the upstream wire rating. The original 7.5 to 25 A assortment only covers F0 here. Allocate its four 14 AWG holders to F0, F1, F2 and F5. Use three extra 16 AWG holders for F3, F4 and F6. F3 is a 1 A wiring limit. Verify every downstream lead and connector is suitable before fitting it. Use a lower-rated fuse for a weaker part. A fuse protects wiring. It cannot guarantee a safe motor stop or protect a semiconductor in time.
+Use DC-rated fuses and holders with adequate interrupt capacity for the source. Put each holder at its feed. Keep any unfused stub short and protected at the upstream wire rating. F3 is a 1 A wiring limit. Verify every downstream lead and connector is suitable before fitting it. Use a lower-rated fuse for a weaker part. A fuse protects wiring. It cannot guarantee a safe motor stop or protect a semiconductor in time.
+
+Use the [ordered small blades and holders](bill-of-materials.md#additional-parts-for-the-bench) with the original kit. Match the standard ATC/ATO size. Only F0 takes a blade from the original kit.
+
+| Setup | Original 14 AWG holders | New 16 AWG holders | Blades to fit as each branch passes |
+|---|---|---|---|
+| Short bench test | F0, F1 and F6. Add F3 for sensors. | None required | F0 10 A, F1 and F6 2 A each, optional F3 1 A. Leave the other feeds physically disconnected. |
+| Full layout | F0, F1, F2 and F5 | F3, F4 and F6. Keep one spare. | F0 10 A, F1 and F6 2 A each, F2 through F4 1 A each. Keep F5 empty pending phase 9. |
+
+To change setups, unplug all sources, verify zero volts and remove all blades. Reassign the original holders to F0, F1, F2 and F5. Fit the new holders, label both ends and check every value against the table. Fit each blade only at its test step.
 
 ### Strip schedule
 
-Use **two** 12-position strips. Number them 1 through 12 from the marked end. Fit the red comb on the back of T+ only. Fit black on the back of T− only. Each pole's two screws connect front to back. Before adding combs, confirm isolation side to side. Afterwards confirm the full length of each bus and isolation between buses. If you only have one strip, wait for another. Never bridge opposite polarities.
+Use **two** 12-position strips. The table assumes you have identified the unmarked DIANN pairs in [1.3](../build-guide.md#13-check-the-fixed-converter). Number them 1 through 12 from the marked end. Fit the red comb on the back of T+ only. Fit black on the back of T− only. Each pole's two screws connect front to back. Before adding combs, confirm isolation side to side. Afterwards confirm the full length of each bus and isolation between buses. If you only have one strip, wait for another. Never bridge opposite polarities.
 
 | Position | T+ front, red | T− front, black |
 |---|---|---|
@@ -136,12 +145,12 @@ The FNK0091 indicators use **74HC04 inputs**. LED current comes from the inverte
 
 ## Opto
 
-The ordered module uses **separate pairs**. An input is on when current flows from `n+` to `n−`. In the normal sinking arrangement, each plus gets its own wire from F's fused 12 V sensor bus. The common is made by those wires. There is no single input COM screw in this layout. The output VCC and GND belong on the 3.3 V side. The NPN transistor pulls the corresponding O terminal low. With the 3V3 rail at 3.15 to 3.45 V, require open above 2.60 V and active below 0.75 V. Aim for full rails. Some boards print `01` instead of `O1`.
+Verify the unmarked voltage option in [1.4](../build-guide.md#14-prove-all-eight-optocouplers) before applying power. The selected module uses **separate pairs**. An input is on when current flows from `n+` to `n−`. In the normal sinking arrangement, each plus gets its own wire from F's fused 12 V sensor bus. The common is made by those wires. There is no single input COM screw in this layout. The output VCC and GND belong on the 3.3 V side. The NPN transistor pulls the corresponding O terminal low. With the 3V3 rail at 3.15 to 3.45 V, require open above 2.60 V and active below 0.75 V. Aim for full rails. Some boards print `01` instead of `O1`.
 
 | Input | Plus, S to T | Minus, to T | Output, T to T | Meaning of a low at the GPIO |
 |---|---|---|---|---|
 | 1 | F sensor + | P2-15 dry contact | O1 → A1.1 | Contact closed |
-| 2 | F sensor + | P2-14 dry contact | O2 → A1.2 | Contact closed |
+| 2 | F sensor + | P2-14 dry contact if present | O2 → A1.2 | Contact closed |
 | 3 | F sensor + | P2-12 dry contact | O3 → A1.3 | Contact closed |
 | 4 | F sensor + | D pin 18, S | O4 → A1.4 | Qualified ticket signal high via D |
 | 5 | F sensor + | D pin 17, S | O5 → A2.1 | Basket signal high via D |
@@ -224,7 +233,7 @@ Match **printed names**. The common IBT-2 numbering is a cross-check. Do not inf
 | 7 VCC | F logic + | 5 V logic, S to H |
 | 8 GND | F logic return | 0 V, S to H |
 | B+ | T+6 via F5 and disconnect | 12 V, red 18 AWG, L to T |
-| B− | T−6 | Return, black 18 AWG, L to T |
+| B− | T−6 | Return, black 18 AWG, L to T. Leave both bridge power leads off until phase 9 after the loose-module test. |
 | M+ | Verified P3-1 and P3-2 pair | Switched, mark both ends M+, 18 AWG, see below |
 | M− | Verified P3-3 and P3-4 pair | Switched, mark both ends M−, 18 AWG, see below |
 
@@ -267,7 +276,7 @@ Face the card holder toward you with the card opening at the bottom, like the [p
 | 15 | USB− | X |
 | 16 | BUSY | X, status output |
 
-The player runs from 5 V here. Its serial logic is around 3.3 V. Do not feed a 5 V serial line into the ESP32. Never ground SPK1 or SPK2, share a speaker return or connect the old amplifier in parallel.
+Fit 100 µF 16 V across the player supply on E, positive at VCC. The 470 µF 16 V capacitor goes on F after F6. Check [both polarities](perfboards.md#auxiliary). The player runs from 5 V here. Its serial logic is around 3.3 V. Do not feed a 5 V serial line into the ESP32. Never ground SPK1 or SPK2, share a speaker return or connect the old amplifier in parallel.
 
 ## Harness
 

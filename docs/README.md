@@ -1,5 +1,7 @@
 # Docs
 
+Start with [a bare board on USB](build-guide.md#81-load-the-test-sketch). Keep the cabinet unplugged. While you wait for the Lite and [five bench supplies](hardware/bill-of-materials.md#additional-parts-for-the-bench), you can trace the harness and assemble [board A](hardware/perfboards.md#board-a). Leave the 44-pin spare out of the FNK0091.
+
 | Doc | What it covers |
 |---|---|
 | [Safety](safety.md) | Mains power, the moving hoop, the network |
@@ -10,7 +12,7 @@
 | [Sources and corrections](hardware/bench-sources.md) | Check part variants and find changes to the earlier plan. |
 | [Wiring guide](hardware/wiring.md) | Find the right sheet for a job. |
 | [Wiring map](hardware/wiring-map.html) | Trace old plug numbers ([live](https://tmeek2.github.io/mini-dunxx/docs/hardware/wiring-map.html)) |
-| [Bill of materials](hardware/bill-of-materials.md) | Original order, spares and remaining gaps |
+| [Bill of materials](hardware/bill-of-materials.md) | Parts on hand, ordered supplies, arrival checks and later installation needs |
 | [Hoop motor](hardware/hoop-motor.md) | Worn gearmotors: rebuild, replace, or couple a new one |
 | [Build log](build-log/) | Progress posts |
 
@@ -18,7 +20,7 @@
 
 | Machine | Status |
 |---|---|
-| [ICE Mini Dunxx](machines/ice-mini-dunxx.md) | Wiring mapped, build in progress |
+| [ICE Mini Dunxx](machines/ice-mini-dunxx.md) | Proposed wiring. Harness measurements pending. |
 
 Have another machine? See [Adding a machine](machines/adding-a-machine.md).
 

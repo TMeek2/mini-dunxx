@@ -42,9 +42,10 @@ Keep these sheets beside you. Print the [hole plans](hardware/perfboards.md), [c
 | Labels, phone and meter | 3.1 and the unpowered checks in 3.2 to 3.5 | Keep plugs intact until traced |
 | Card and card reader | Prepare a test track in 1.6 | Keep the old files backed up |
 | Bare S3 and USB data cable | 1.1 and the bare-board part of 8.1 | No other power on the board |
-| Boards, terminals, wire, soldering tools | 2.1 to 2.4, in any order after dry fitting | Leave chips out until the socket checks pass |
+| Original boards, terminals, wire and soldering tools | Build A in 2.1. Fit C2 and D sockets in 2.3. | Leave chips out. Wait for sensor checks before fitting pull-ups on D. |
+| Ceramic and electrolytic assortments | Finish B and C1 in 2.2, then E and F in 2.4 | Check polarity and socket voltages before inserting chips. |
 | Protected, current-limited DC supplies | 1.2 to 1.6 and powered identification in phase 3 | Leave the mains cord unplugged |
-| Everything except the motor | Finish through 8.5 with dummy loads as needed | No motion, no unattended play |
+| Verified parts and protected branches | Run the applicable tests in 8.2 to 8.4. Record remaining checks in 8.5. | Skip unverified loads and firmware checks. Keep F5 out. |
 
 Label a tray **tested**, one **waiting**, one **stop**. Give every cable an ID at both ends. Write down the part marking, supply, current limit, reading and date for each test. If a check fails, switch off, isolate that branch and move it to **stop**. You can continue on an independent branch.
 
@@ -52,7 +53,7 @@ Label a tray **tested**, one **waiting**, one **stop**. Give every cable an ID a
 
 ### 0.2 Check off the December order
 
-**Parts**. Original electronics and wire order, separate Freenove Lite two-pack and on-hand items.
+**Parts**. Original electronics, wire and on-hand items. The original supplies have arrived. The Lite two-pack and five additional supplies were ordered separately.
 
 1. Open one bag at a time. Tick the row only after you check the quantity and markings. Match the actual revision to the drawing.
 2. Set the 44-pin boards aside for USB tests. Keep one Lite as a drop-in spare. Separate the parts you already had.
@@ -88,13 +89,15 @@ Label a tray **tested**, one **waiting**, one **stop**. Give every cable an ID a
 | ☐ Heat shrink, 580-piece kit | Check that a sample grips the insulation after shrinking. | 2, 3, 5, 6 |
 | ☐ One pack of 100 wire number clips | Check that they grip the harness. Make a number key. | 3 to 6 |
 
+Use the [separate receipt checklist](hardware/bill-of-materials.md#additional-parts-for-the-bench) for the five additional items you ordered.
+
 **Check before moving on**. Mark missing parts by phase. Keep the replacement motor and any coupling parts off the received list.
 
 ### 0.3 Check tools and parts
 
-**Parts**. Your tool kit, protective equipment and spare components.
+**Parts**. Your tool kit, protective equipment, spare components and the [five ordered supplies](hardware/bill-of-materials.md#additional-parts-for-the-bench).
 
-1. Check your spares against both lists. A **needed** item applies only to the job named.
+1. Match your spares and orders to the job. You can do the first USB test with one bare board, a data cable and a computer.
 2. Start on a clean insulated surface. Secure each board temporarily. Leave permanent installation until the tests pass.
 
 **Tools if you do not have them**
@@ -114,16 +117,17 @@ Label a tray **tested**, one **waiting**, one **stop**. Give every cable an ID a
 | Priority | Part | Job |
 |---|---|---|
 | Needed | Short test MP3 you can use, known speaker if the original is unverified | 1.6 |
-| Needed | 100 µF and 470 µF radial electrolytics, one each at 16 V | 2.4. Fit 100 µF at the player and 470 µF on F after F6. |
-| Needed | Two 100 nF ceramic capacitors, rated at least 10 V | One at each HCT245. Do not skip them for powered tests. |
-| Needed | Your rated 14 AWG red and black copper, matched fork or ring lugs, protected DC fuse hardware and the small values in [the fuse table](hardware/connections.md#fuses) | 5. You need seven DC fuse positions in all. You already have four holders. Use three for F0, F1 and F6 on a converter-only setup. Use the fourth for F3 to add sensors. Leave other feeds physically disconnected. Find three more for the full plan. The original blades cover only F0. |
+| Ordered | 100 µF and 470 µF radial electrolytics, one each at 16 V | 2.4. Fit 100 µF at the player and 470 µF on F after F6. |
+| Ordered | Two 100 nF ceramic capacitors marked 104 from the 50 V kit | One at each HCT245. Do not skip them for powered tests. |
+| On hand | Wire, strips, four 14 AWG holders and an original 10 A blade | 5.2. Confirm 14 AWG copper for the trunk. The original blades cover F0 only. |
+| Ordered | Insulated ring lugs, four 16 AWG holders and the standard small blade assortment | 5.2 and 5.3. Use the [four-holder or seven-holder plan](hardware/connections.md#fuses). Wait for correctly sized blades and verified terminations before energizing those branches. |
 | Needed | Existing grounded cord and ON/OFF switch, strain relief, enclosed AC fuse and holder, rated cable and lugs, bonding hardware and guarded enclosure | 5.1. Have a qualified person select, install and verify these. Reuse only parts they qualify. |
 | Needed for motion | Retained eight-way logic harness, DC disconnect and current protection | 9. Keep motor power disconnected until fitted. |
 | Needed for permanent use | Insulating standoffs, plate, cable restraints, grommets, guards and finger-safe covers | 4. Check your spares. A TBC-07 is a possible screw cover. Verify the fit on the existing LRS or use a suitable guard from your spares. The AC compartment still needs a guard. |
 | Needed if measurements require it | Protected load driver or confirmed ticket interface | 3.4 and 8.3. Leave held loads out. |
 | Nice to have | Spare plug sets and spare low-current blades | Service |
 
-The [parts list](hardware/bill-of-materials.md) separates these from the original order. You do not need another PSU or another ESP32 kit.
+Check the [parts list](hardware/bill-of-materials.md) before buying anything else. Your bare spare and a USB data cable are enough for the first input test on a computer.
 
 **Check before moving on**. Set the meter to volts with the red lead in the V/Ω jack. Never put a meter in current mode across a rail. Use a supply readout or DC clamp for current. An ordinary meter can miss a short peak.
 
@@ -135,10 +139,10 @@ The [parts list](hardware/bill-of-materials.md) separates these from the origina
 
 1. With everything unpowered, read the [outer terminal labels](hardware/connections.md#carrier). Count 20 pins per side on the Lite. Compare each row end to end. The antenna goes up and the USB connectors down. Both pin rows must line up without bending. Never insert the longer YEJMKJ board, even offset. The terminal labels would point to the wrong pins.
 2. Check the [5 V path](hardware/connections.md#power-path) while the breakout is empty. Keep the 7 to 12 V jack empty. Leave the 5 V screw empty on V1.1, on an unknown revision and on every revision during USB tests. A different revision needs explicit input approval and the empty-board checks before any screw feed.
-3. With the controller **out** of the breakout, connect just the UART USB port. Check that the serial port appears. Measure 3V3 to GND. Run [8.1](#81-load-the-test-sketch) now. Remove USB. A bench spare stops here.
+3. With the controller **out** of the breakout, connect just the UART USB port. Check that the serial port appears. Measure 3V3 to GND. Run [8.1](#81-load-the-test-sketch) now. Remove USB. A 44-pin spare stops here. You can also run the bare-board switch test in 8.2.
 4. Seat the Lite fully with all pins aligned. With other wiring absent, reconnect only USB. Check L01 to R20 for 3.3 V. Repeat the serial test. Disconnect before wiring.
 
-**Check before moving on**. Both tests give a serial heartbeat. The 3.3 V rail stays between 3.15 and 3.45 V. Stop if the regulator heats rapidly, the rail collapses or any row is offset.
+**Check before moving on**. Look for a serial heartbeat on each setup you tested. The 3.3 V rail stays between 3.15 and 3.45 V. Stop if the regulator heats rapidly, the rail collapses or any row is offset.
 
 ### 1.2 Establish a safe 12 V source
 
@@ -154,7 +158,7 @@ The [parts list](hardware/bill-of-materials.md) separates these from the origina
 
 **Parts**. DIANN unit, protected 12 V bench source, meter and 1 kΩ resistor.
 
-1. Compare the case and both wire exits with the [listing evidence](hardware/bench-sources.md#orders). The pictured module has a red/black **input** pair and a yellow/black **output** pair. Mark both blacks by their pair. A continuity beep between returns supports a common return. It cannot tell you which positive lead is the input.
+1. The converter leads on this build have no labels. Compare the case and both wire exits with the [listing evidence](hardware/bench-sources.md#orders). The pictured module has a red/black **input** pair and a yellow/black **output** pair. Mark both blacks by their pair. A continuity beep between returns supports a common return. It cannot tell you which positive lead is the input.
 2. If there is no label, require an exact physical and lead-pair match to the selected unit and a traceable part identity. If either is uncertain, keep it off. Obtain the maker's wiring diagram for that unit or use a marked replacement. Do not try 12 V on alternate wires.
 3. Leave the output unloaded. Clip the meter across the confirmed output. Feed the input 12.0 V at a 0.10 A limit. Read volts DC. Turn off, add 1 kΩ across the output and repeat. Later repeat at the real load in 7.2.
 4. The ordered converter is fixed. A screw-adjustable board is a different part. Identify it first. Set a verified adjustable substitute to 5.00 V with no electronics attached.
@@ -166,7 +170,7 @@ The [parts list](hardware/bill-of-materials.md) separates these from the origina
 **Parts**. Opto board, independent 3.3 V and current-limited DC sources, 10 kΩ resistor, test switch, meter and leads. Leave the GPIOs disconnected.
 
 1. Find the bank of 16 terminals. Look for eight pairs marked `1+`, `1−` through `8+`, `8−`. The other side has eight outputs and a separate VCC/GND pair. Use the [channel table](hardware/connections.md#opto). Do not guess from screw order.
-2. Where the voltage boxes are blank, check the exact part and component values. The pictured 12 V inputs have **two 2.2 kΩ paths per pair**. Look for `222` or `2201` and trace each resistor to its input LED. On an unpowered board, diode mode may indicate forward polarity. An open reading through a resistor proves nothing. If polarity, supply pins or ratings remain unclear, stop. Never identify a voltage option by raising the voltage until it works.
+2. The voltage boxes on this board are blank. Check the exact part and component values. The pictured 12 V inputs have **two 2.2 kΩ paths per pair**. Look for `222` or `2201` and trace each resistor to its input LED. On an unpowered board, diode mode may indicate forward polarity. An open reading through a resistor proves nothing. If polarity, supply pins or ratings remain unclear, stop. Never identify a voltage option by raising the voltage until it works.
 3. With all supplies off, check for unintended continuity between channels and across the isolation gap. Connect the output VCC to 3.3 V and its GND to the 3.3 V return. Connect a 10 kΩ pull-up from O1 to VCC. Clip the meter from O1 to this GND. Power that side only.
 4. Expect near 3.3 V. On the separate input side set a 15 mA limit. With power off, wire confirmed `1+` to +12 V and `1−` through the open test switch to the 12 V return. Turn on. Close the switch. The input should draw about 9 to 10 mA and O1 should fall below 0.75 V. Release it. Expect above 2.60 V, never above the actual 3V3 rail. Do not join the input minus to output VCC.
 5. Power off and repeat for 2 to 8. Write down both readings. Check that adjacent channels do not change. If the board sources a high instead of sinking low, or only the indicator responds, stop and identify that version.
@@ -274,7 +278,7 @@ The [parts list](hardware/bill-of-materials.md) separates these from the origina
 
 ### 3.4 Identify the ticket dispenser
 
-**Parts**. Isolated dispenser and P2, meter, light, paper strip, current-limited supply if qualified.
+**Parts**. Unmarked dispenser and P2, both isolated, meter, light, paper strip and a current-limited supply if qualified.
 
 1. Trace P2-9 to the ticket detector and P2-11 to its destination with power off. Photograph the board, terminals and IC codes. If there is no label, trace the supply and return to the board circuitry. Match the board to a service diagram or a known revision. Never identify an unknown connector by applying 12 V.
 2. Distinguish a motor winding from a controller's **run input**. A plain winding has a second motor lead and a low resistance. A board input may require an active high, an active low or a pulse. A resistance reading alone cannot settle that. Keep P2-11 out of C2 until you know the required drive, idle state and current.
@@ -362,12 +366,12 @@ Use the termination specified for each inlet, fuse holder and switch. Use rated 
 
 ### 5.2 Build the 12 V distribution
 
-**Parts**. T+ and T− strips, combs, 14 and 18 AWG wire, lugs, holders F0 to F5, branch fuses, WAGOs and disconnect.
+**Parts**. T+ and T− strips, combs, 14 and 18 AWG wire, matched insulated rings, WAGOs and [holders and blades for the chosen setup](hardware/connections.md#fuses). Add the disconnect before motion.
 
 1. Follow the [fuse and strip tables](hardware/connections.md#fuses). Leave every fuse out. Cover each unused live screw. Run positive and return side by side. Keep switch wiring and 12 V away from the player and antenna.
 2. Take only LRS +V through F0 to T+1 and −V to T−1. For bench-only cabinet tests disconnect **both LRS DC leads**. Insulate them. Substitute the current-limited source at the input to F0 and T−1. Never parallel two supplies.
-3. Take separate fused branches to the converter, door, sensors, display and motor disconnect. Join each device to its own numbered return. Check that both sides of every empty holder really interrupt the feed.
-4. Mark F5 **motor disabled**. Store that fuse separately. Leave the bridge power and all cabinet loads unplugged.
+3. For a short bench test, wire F0 and F1. Add F6 in 5.3. Add F3 only for verified sensor tests. Leave all other branches disconnected at the strip. For the full build, follow the seven-position schedule. Join each device to its own numbered return. Check that every empty holder interrupts its feed.
+4. Label the F5 position **motor disabled**. Store the provisional blade separately. Leave the bridge power and all cabinet loads unplugged.
 
 **Check before moving on**. With the source leads disconnected, T+ has no continuity to T− or chassis. Every return reaches T−. No branch positive reads through to T+ across an empty holder. No exposed copper shows past a clamp.
 
@@ -412,7 +416,7 @@ Use the termination specified for each inlet, fuse holder and switch. Use rated 
 
 1. Wire R06 to A B20 and A N20 to E2.3. Check the single 1 kΩ at A. Take E1.1 and E1.2 only to the isolated speaker. Keep the card in place.
 2. Run L17, L18 and L19 to B. Take B.R1, B.R2, B.L1 and B.L2 to their [named pins](hardware/connections.md#bridge). Check all eight positions with a meter. Leave R_IS and L_IS empty. Use short Dupont leads only for attended dummy tests. Fit a retained header plug before motion. Check for a pull-down on each command at the module. If controls float when disconnected, fit verified pull-downs or keep the bridge out.
-3. Keep the motor pair isolated. Secure the four P3 motor wires clear of metal. Leave B+ physically open at the disconnect, even with F5 absent.
+3. Keep the motor pair isolated. Secure the four P3 motor wires clear of metal. Leave B+ and B− disconnected until phase 9. Keep the disconnect open and F5 out.
 
 **Check before moving on**. GPIO14 controls both enable paths through separate outputs. Neither enable is strapped high. The bridge remains unable to move the hoop.
 
@@ -420,12 +424,13 @@ Use the termination specified for each inlet, fuse holder and switch. Use rated 
 
 ### 7.1 Check the empty rails
 
-**Parts**. Meter, clip leads, verified source, F0 to F4 and F6, labeled plugs and notebook. Keep F5 out.
+**Parts**. Meter, clip leads, verified source, fuses for the connected branches, labeled plugs and notebook. Keep F5 out. Use the [branch checks in 7.2](#72-add-logic-sensors-and-loads-in-order) to skip any disconnected circuits.
 
-1. On the bench, use only an isolated current-limited DC source. For the installed route complete 4 and 5.1 first. Never apply AC with the cabinet open. Arrange protected, labeled external low-voltage test points first.
+1. On the bench, leave the cabinet unplugged and use an isolated current-limited DC source. For the installed route complete 4 and 5.1 first. Never apply AC with the cabinet open. Arrange protected, labeled external low-voltage test points first.
 2. With all sources unplugged, remove output loads, board plugs and ICs. Check polarity, earth sign-off if using AC, covers and individual fuse values. A capacitor may give a brief beep while charging on the meter. A steady near-zero reading between a positive rail and return means stop.
-3. Fit F0 alone. Test TP1. Switch off, wait for 0 V and add F1 for TP2 and TP3.
-4. Before TP4, disconnect power, verify zero volts and plug F.E back in. Attach the empty logic boards. With USB, bridge, door and sensors still off the circuit, check C2 and D socket pin 9 to T−1 for under 1 Ω extra. Fix an open or unstable return before fitting F6. Then power up for TP4. Keep the player, controller and opto out. Power down between every change.
+3. Fit F0 alone. Test TP1. Switch off, wait for 0 V and add F1 for TP2 and TP3. If you are checking the converter alone, stop after TP3 and power down.
+4. Before TP4, disconnect power, verify zero volts and plug F.E back in. Attach the empty logic boards. With USB, bridge, door and sensors still off the circuit, check C2 and D socket pin 9 to T−1 for under 1 Ω extra. If either return is open or unstable, stop and repeat [5.3](#53-distribute-5-v-and-33-v).
+5. When both returns pass, keep power off and **fit the 2 A blade at F6**. Keep the player, controller and opto out. Power up for TP4. Power down between every change.
 
 | Test | Red clip | Black clip | Expected DC | Actual |
 |---|---|---|---|---|
@@ -448,12 +453,20 @@ These are commissioning targets. Use the device limits as hard stops. A reading 
 
 **Parts**. Tested boards, Lite and breakout, USB cable, verified sensors, player, resistors and meter.
 
-1. Upload mode 0 to the bare controller first if you skipped 1.1. Remove USB. With power off, align the notches and insert the chips in their checked sockets. Check for folded legs. Test the controller by itself at TP5. Then add the opto and A for TP6. Confirm that the eight open lines are high. Check the difference with and without the breakout as described on the [pin sheet](hardware/connections.md#terminal-labels).
+Use only the branches you have wired and checked. Mark skipped readings pending. With the four original holders you can test the 5 V path and add F3. Leave F2, F4 and F5 disconnected.
+
+| If this branch is absent | Skip these checks |
+|---|---|
+| F3, sensors | Leave D and sensor wiring out. Skip steps 3 and 4, TP7 on D and powered cabinet inputs in 8.2. You can still do the bare-board USB test. |
+| F2, door | Leave C2 and the door unplugged. Skip step 5, TP7 on C2 and 8.3. |
+| F4, display | Leave P4 unplugged. Skip TP9. You can still test the unloaded outputs of B in 8.4. |
+
+1. Upload mode 0 to the bare controller first if you skipped 1.1. Remove USB. With power off, align the notches and insert only the chips for the tests you are running. Check for folded legs. Test the controller by itself at TP5. Then add the opto and A for TP6. Confirm that the eight open lines are high. Check the difference with and without the breakout as described on the [pin sheet](hardware/connections.md#terminal-labels).
 2. Keep GPIO leads unplugged while independently powering modules. Once verified, power down and connect them. Bring up the 5 V receivers before the USB controller. Take the controller off first at shutdown. Never leave a driven signal connected to an unpowered receiver. Isolate each harness before a separate supply test.
-3. Leave all dispenser connections off, including P2-9. Leave out the D.1 pull-up and isolate D pin 18 from opto 4 for the switch simulation. Ground unused D inputs on the board side only after isolating their pull-ups and sensor leads. Fit F3. Power the verified sensors and D together. Check TP7 on D.
-4. Measure each connected signal again at its D input to pin 9. Require at most 0.5 V low and at least 3.5 V high, within the sensor's rating. On each corresponding opto output require below 0.75 V and above 2.60 V. If any check fails, shut down and isolate that channel. Only now accept events in 8.2.
-5. Add F2 with dummy loads only. Test TP7 on C2. Verify that the four outputs sit near door positive through their resistors at reset. Keep an unidentified dispenser completely off the door feed.
-6. Add the player. Measure TP8. Test F4 at TP9 without the display. Add bridge logic only at TP10. Check both enables and both PWMs low. Power-cycle with the dummy loads still in place. A reset must not command any load.
+3. Leave all dispenser connections off, including P2-9. Leave out the D.1 pull-up and isolate D pin 18 from opto 4 for the switch simulation. Ground unused D inputs on the board side only after isolating their pull-ups and sensor leads. With power off, fit the 1 A blade at F3. Power the verified sensors and D together. Check TP7 on D.
+4. For signals routed through D, measure each input relative to D pin 9. Require at most 0.5 V low and at least 3.5 V high, within the sensor's rating. On every connected opto output, including the paths that bypass D, require below 0.75 V and above 2.60 V. If any check fails, shut down and isolate that channel. Only now accept events in 8.2.
+5. With power off, fit the 1 A blade at F2 with dummy loads only. Test TP7 on C2. Verify that the four outputs sit near door positive through their resistors at reset. Keep an unidentified dispenser completely off the door feed.
+6. Add the player. Measure TP8. For the display branch, power down, fit the 1 A blade at F4 and measure TP9 under power with P4 unplugged. Add bridge logic only at TP10. Check both enables and both PWMs low. Power-cycle with the dummy loads still in place. A reset must not command any load.
 7. Log current at idle and during sound and each test. Measure the 5 V rail during a cold start with both added capacitors. Stop on cycling, sag or overshoot. Use a scope for fast excursions if resets occur. A healthy unloaded reading does not rule out brownouts.
 
 **Check before moving on**. Each added branch has a reading. The 5 V loads stay below F6's budget. The 12 V total includes the converter input, not the 5 V currents counted again. Keep headroom below F0, every fuse, the converter rating and cable limits.
@@ -495,7 +508,7 @@ These are commissioning targets. Use the device limits as hard stops. A reading 
 **Parts**. Mode 1 with resistors only, C1, C2, F2 and meter. For later mode 2 tests use only qualified loads.
 
 1. Disconnect real loads and upload mode 1. Clip from the selected C2 output to pin 9. With the 2.2 kΩ test loads fitted, expect near +12 V at idle. Send `1`, `2`, `3`, then `4` separately. Expect a fall near ground for 1.5 seconds and a return high. Probe the corresponding C1 output if it fails. Expect near 5 V while commanded.
-2. Confirm the order is lamp, ticket motor command, ticket meter and coin meter. Command 2 is for the **dummy resistor only**. If a low exceeds the load's allowed threshold, leave that channel out.
+2. Confirm the order is lamp, dispenser command, ticket meter and coin meter. In mode 1, `2` pulses GPIO9 for 1.5 seconds. Test it with the **dummy resistor only**. If a low exceeds the load's allowed threshold, leave that channel out.
 3. Remove power and all loads. Upload mode 2. Attach only the qualified lamp. Try `1`. It should light briefly. For each verified counter try one `3` or `4` only if 25 ms is permitted. Record the count before and after. A real test advances a mechanical count.
 4. Keep P2-11 isolated until its drive is identified and firmware can stop after the first verified ticket event or a short independent timeout. Then load one strip, stand at the disconnect and request **one** ticket. Stop on no pulse, a second ticket or continuing motion. Until then record **dummy only**.
 

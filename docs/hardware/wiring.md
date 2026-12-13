@@ -17,7 +17,7 @@ Lite → B buffer → display and bridge control pins
 Lite → A series resistor → E player → isolated speaker
 ```
 
-This drawing omits return wires. The [connection sheets](connections.md) give both ends. The Lite runs from USB during testing. Check the [power path](connections.md#power-path) before connecting a separate 5 V source. Leave the barrel jack empty.
+This drawing omits return wires. The [connection sheets](connections.md) give both ends. The Lite runs from USB during testing. Check the [five ordered supplies](bill-of-materials.md#additional-parts-for-the-bench) before assembling the fused branches. Check the [power path](connections.md#power-path) before connecting a separate 5 V source. Leave the barrel jack empty.
 
 ## Before you cut
 
@@ -39,7 +39,7 @@ Trace power and the logic family in [3.3](../build-guide.md#33-trace-the-speaker
 
 ## Power
 
-Removing the HP2001X removes the three original fuses. Use [5.1](../build-guide.md#51-have-the-ac-section-installed-and-checked) before wall power. Use the [fuse and strip schedule](connections.md#fuses) on DC. Keep the main and branch protection separate.
+Removing the HP2001X removes the three original fuses. Use [5.1](../build-guide.md#51-have-the-ac-section-installed-and-checked) before wall power. Use the [fuse and strip schedule](connections.md#fuses) on DC. The original holders cover a short bench test. For all seven DC positions add three of the four new holders. F6 protects the 5 V output. Verify the [return from F.E2 to T−1](../build-guide.md#53-distribute-5-v-and-33-v) before fitting it.
 
 ## ESP32-S3 pin map
 
@@ -48,9 +48,9 @@ Use the [40 screw positions](connections.md#carrier) and [GPIO table](connection
 ## Module notes
 
 - [Optocouplers](connections.md#opto) have eight separate input pairs. Board A pulls outputs up to 3.3 V.
-- [B and C1](connections.md#buffers) drive 5 V logic. [C2 and D](connections.md#sinks) switch current to ground.
+- [B and C1](connections.md#buffers) each need a 100 nF ceramic and drive 5 V logic. [C2 and D](connections.md#sinks) switch current to ground.
 - [Bridge](connections.md#bridge) enables stay off at reset. Keep both current-sense outputs open.
-- [Player](connections.md#player) receives serial through 1 kΩ. Keep both speaker wires clear of ground.
+- [Player](connections.md#player) receives serial through 1 kΩ. Fit 100 µF on E and 470 µF on F. Keep both speaker wires clear of ground.
 
 ## Check before power-up
 
