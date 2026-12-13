@@ -342,5 +342,5 @@ Use the **5.08 mm** green plug and base sets. The smaller 2.54 mm blocks in the 
 - [ ] With the chip and harness absent, check for shorts to adjacent pins. Intentional ground and supply joins must agree with the jumper lists.
 - [ ] Measure resistance across every fitted resistor before inserting chips. Check polarity on any electrolytic.
 - [ ] Tug every soldered lead gently. Secure the bundle separately. Recheck continuity while flexing it.
-- [ ] Test empty socket power. Switch off. Wait for 0 V. Fit chips, check for folded legs and fit the underside insulating shield.
+- [ ] Test empty socket power. Switch off. Wait for 0 V. Fit the underside insulating shield. Leave the chips out until [7.2](../build-guide.md#72-add-logic-sensors-and-loads-in-order).
 - [ ] Write the board ID on the plug and base. Store spare plugs and chips separately. Return to [phase 3](../build-guide.md#3-identify-the-harness).

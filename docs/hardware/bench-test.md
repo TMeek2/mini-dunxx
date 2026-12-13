@@ -3,7 +3,7 @@
 This is a diagnostic for [phase 8](../build-guide.md#8-flash-and-test). It runs locally over serial. The game, web server and motor protection firmware are still missing. The sketch never starts a network or interprets a phone command.
 
 > [!CAUTION]
-> Unplug the motor wires and remove F5. Disconnect the ticket dispenser and P4. Unplug all output loads for upload and reset. Use one USB source for the controller. Never feed its 5 V screw at the same time. Power off before changing any wire. See the [power paths](connections.md#power-path).
+> Unplug the motor wires and remove F5. Disconnect the ticket dispenser and P4. For the detector-only exception in 8.2, keep the feed motor and P2-11 physically disconnected. Unplug all output loads for upload and reset. Use one USB source for the controller. Never feed its 5 V screw at the same time. Power off before changing any wire. See the [power paths](connections.md#power-path).
 
 ### 8.1 Copy and upload
 

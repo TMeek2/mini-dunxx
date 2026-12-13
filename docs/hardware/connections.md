@@ -51,7 +51,8 @@ Use **two** 12-position strips. Number them 1 through 12 from the marked end. Fi
 | 4 | T+4 → F3 → F.F1, L to T | T−4 → F.F2, L to T |
 | 5 | T+5 → F4 → F display feed pad, L to S | T−5 → F display return pad, L to S |
 | 6 | T+6 → F5 → disconnect → B+, L to T via rated switch terminals | T−6 → B−, L to T |
-| 7 to 12 | No front lugs. Covered, still live when powered. | No front lugs. Covered return. |
+| 7 | Empty and covered. | Only for a verified isolated output that permits bonding. Use 18 AWG black, L to W at the OUT− join below. Otherwise leave empty. |
+| 8 to 12 | No front lugs. Covered, still live when powered. | No front lugs. Covered return. |
 
 Use 18 AWG black on returns 2 to 6. Take each holder tail directly to the bus. It must withstand the upstream protection. Keep 16 AWG tails short, outside hot bundles and rated for 10 A. Factory holder tails stay intact where possible. To change gauge, join the protected tail and the downstream lead **W to W** in a rated two-port lever connector. Use matched insulated switch crimps where a device has tabs. Never stack two loose wires in a clamp. Keep LRS 5 (−V) and 7 (+V) covered and empty.
 
@@ -60,7 +61,7 @@ Use 18 AWG black on returns 2 to 6. Take each holder tail directly to the bus. I
 | Source | Destination and end treatment |
 |---|---|
 | DIANN OUT+ yellow | W to F6 input tail W, F6 output to F.E1 T, with a W to W transition if needed |
-| DIANN OUT− black | W to W, 18 AWG to F.E2 T. If the converter is isolated, establish one verified DC reference bond to T−7 with a rated three-port join. Check continuity before adding a bond. |
+| DIANN OUT− black | W to W, 18 AWG to F.E2 T. Only if the converter is isolated and permits bonding, use one three-port 221-413 to join OUT−, F.E2 and T−7. Check continuity before adding a bond. |
 | F door +12 V and return pads | Feed P2-4/5 and P2-6/13 only after proving the splices. Use the separate door landings below. F door + also feeds C2 pin 10, S to S. |
 | F.F1 sensors +12 V, F.F2 return | Feed P3-7/10 via F.C. Eight individual red S to T wires go to the eight opto plus terminals for sinking mode. One red S to S wire goes to D pin 10. |
 | F display pads | Feed P4-5/6 via F.D. Keep disconnected until verified. |
@@ -92,14 +93,15 @@ Do not confuse the yellow **S** signal pins with the red **5V0** distribution ro
 |---|---|---|
 | USB data cable to the Lite UART port | Controller and its regulator | First tests and flashing. F H3 disconnected and insulated. Use the cable alone for the controller. |
 | F H3, fused 5 V | L20 `5V`, S to T **only on an approved input revision** | For a documented direct-feed board after the test below, unplug USB first. Leave all other supply inputs empty. |
-| F K3 | R20 `GND`, S to T | Common logic reference. Fit before signals, even on USB. |
+| F K3 | R20 `GND`, S to T | Common logic reference. Use the three-port splice below only for the optional adapter. Fit before signals, even on USB. |
 | L01 `3V3` | A J1, T to S | A N1 feeds opto VCC, S to T. No 5 V on this lead. |
 
 **Check L20 before use.** The [CB9101 V1.1 schematic](https://github.com/Freenove/Freenove_Breakout_Board_for_ESP32/blob/main/Datasheet/CB9101_V1.1_Schematic.pdf) places P6's 5V screw on `VCC-5V` and P1 socket position 20 on `USB-5V`. Q2 separates the nets and its gate depends on the jack supply. The labels alone do not establish a safe reverse feed.
 
 1. With the board empty and all power removed, record its revision. Probe L20 to the left socket's bottom contact in Ω mode both ways, then diode mode. A diode reading, unequal readings or open circuit means **no screw feed**. Even a low resistance needs the maker's approval for input on that revision. Never jumper Q2 or try feeding a power output.
 2. Only if the maker specifies L20 as a regulated 5 V **input** and the path is direct, test it on the empty board. Current limit the known 5 V source. Check polarity and 4.90 to 5.00 V at the controller socket to R20. Check again under load before service. Shut down before insertion.
-3. On V1.1 or if unsure, leave L20 empty. For bench tests use host USB and the separate buck for peripherals. For standalone use a verified regulated 5 V USB supply, or a correctly wired, rated 5 V to USB source adapter from F H3/K3 with a matching cable to the UART port. Keep a common reference via the USB return and R20. Use a separate tap on F's return bus for the adapter. Never use a cut cable with guessed conductors, join two USB sources or parallel supplies.
+3. On V1.1 or if unsure, leave L20 empty. Use host USB for the controller and the separate buck for peripherals. For standalone service you can use a verified regulated USB supply to the UART port. Leave F H3 insulated. Keep F K3 to R20.
+4. To use the buck instead, select a rated 5 V to USB **source** adapter with input screw terminals and a compliant cable. Run F H3 to adapter +5 V, S to T. Replace the direct K3 lead with one three-port 221-413. Join F K3 (S to W), R20 (T to W) and adapter return (T to W). Verify 5 V and polarity at the adapter before plugging the cable into the UART port. Include the controller in F6's load budget. Keep L20 empty. Never use a cut cable with guessed conductors or connect a second USB source.
 
 ### Terminal labels
 
@@ -134,7 +136,7 @@ The FNK0091 indicators use **74HC04 inputs**. LED current comes from the inverte
 
 ## Opto
 
-The ordered module uses **separate pairs**. An input is on when current flows from `n+` to `n−`. In the normal sinking arrangement, each plus gets its own wire from F's fused 12 V sensor bus. The common is made by those wires. There is no single input COM screw in this layout. The output VCC and GND belong on the 3.3 V side. The NPN transistor pulls the corresponding O terminal low. Confirm open above 2.5 V and active below 0.8 V at 3.3 V. Some boards print `01` instead of `O1`.
+The ordered module uses **separate pairs**. An input is on when current flows from `n+` to `n−`. In the normal sinking arrangement, each plus gets its own wire from F's fused 12 V sensor bus. The common is made by those wires. There is no single input COM screw in this layout. The output VCC and GND belong on the 3.3 V side. The NPN transistor pulls the corresponding O terminal low. With the 3V3 rail at 3.15 to 3.45 V, require open above 2.60 V and active below 0.75 V. Aim for full rails. Some boards print `01` instead of `O1`.
 
 | Input | Plus, S to T | Minus, to T | Output, T to T | Meaning of a low at the GPIO |
 |---|---|---|---|---|
@@ -205,7 +207,7 @@ Use two ULN2803APG DIP-18s. Each output pulls toward ground when the matching in
 
 **C2 qualification.** Use a 100 mA peak per-channel screening limit here, including cold inrush. This is a design limit. Check the actual duty, simultaneous channels, package dissipation and air temperature against the [APG data](bench-sources.md#logic). A 500 mA absolute maximum is no operating target. At 100 mA allow for up to about 1.1 V drop across a conducting channel. Budget heat as the sum of drop × current × duty for all channels. Do not parallel outputs. Use a suitably protected external driver if needed. For a run input, verify its pull-up, off state and required low threshold under load. If the ticket unit needs a positive drive, do not use C2.2.
 
-**D qualification.** Fit one 1 kΩ to +5 V only on each confirmed open-collector line. The basket's LS05 can sink 8 mA under its stated conditions. A 1 kΩ pull-up at 5 V adds at most about 5 mA. Include any existing load. Keep the signal at or below 5 V here. It must never see the 12 V opto feed. A released input also drives D, so measure the **loaded** high. A low below 0.5 V should turn D off and let O5 rise. A high of at least 3.5 V should turn D on and pull O5 low. Power the sensor and interface together in use. Disconnect the signal if either side is independently powered down.
+**D qualification.** Fit one 1 kΩ to +5 V only on each confirmed open-collector line. The basket's LS05 can sink 8 mA under its stated conditions. A 1 kΩ pull-up at 5 V adds about 5 mA. Allow up to 5.27 mA at 5% tolerance. Include any existing load. Keep the signal at or below 5 V here. It must never see the 12 V opto feed. A released input also drives D, so measure the **loaded** high. A low below 0.5 V should turn D off and let O5 rise. A high of at least 3.5 V should turn D on and pull O5 low. Power the sensor and interface together in use. Disconnect the signal if either side is independently powered down.
 
 ## Bridge
 
@@ -233,7 +235,11 @@ Where two old wires go to one output, first prove both terminate on the same mot
 | Both low | Low | Low | Disabled, near 0 V across resistor |
 | Both high | Low | Low | Near 0 V, active braking on the usual board |
 | Both high | High | Low | Close to one rail magnitude, record sign |
+| Both high | Low | Low | Return to zero |
+| Both low | Low | Low | Disable and check zero |
+| Both high | Low | Low | Start the second test at zero |
 | Both high | Low | High | Opposite sign |
+| Both high | Low | Low | Return to zero |
 | Both low | Low | Low | Disabled again |
 
 Use this table only with a dummy load. Never command both PWMs high. Take both low, then disable and wait for a full stop before reversal. Do not fit a single flyback diode across a reversing motor.

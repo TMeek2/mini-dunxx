@@ -168,25 +168,26 @@ The [parts list](hardware/bill-of-materials.md) separates these from the origina
 1. Find the bank of 16 terminals. Look for eight pairs marked `1+`, `1−` through `8+`, `8−`. The other side has eight outputs and a separate VCC/GND pair. Use the [channel table](hardware/connections.md#opto). Do not guess from screw order.
 2. Where the voltage boxes are blank, check the exact part and component values. The pictured 12 V inputs have **two 2.2 kΩ paths per pair**. Look for `222` or `2201` and trace each resistor to its input LED. On an unpowered board, diode mode may indicate forward polarity. An open reading through a resistor proves nothing. If polarity, supply pins or ratings remain unclear, stop. Never identify a voltage option by raising the voltage until it works.
 3. With all supplies off, check for unintended continuity between channels and across the isolation gap. Connect the output VCC to 3.3 V and its GND to the 3.3 V return. Connect a 10 kΩ pull-up from O1 to VCC. Clip the meter from O1 to this GND. Power that side only.
-4. Expect near 3.3 V. On the separate input side set a 15 mA limit. With power off, wire confirmed `1+` to +12 V and `1−` through the open test switch to the 12 V return. Turn on. Close the switch. The input should draw about 9 to 10 mA and O1 should fall below 0.8 V. Release it. Expect above 2.5 V, never above the actual 3V3 rail. Do not join the input minus to output VCC.
+4. Expect near 3.3 V. On the separate input side set a 15 mA limit. With power off, wire confirmed `1+` to +12 V and `1−` through the open test switch to the 12 V return. Turn on. Close the switch. The input should draw about 9 to 10 mA and O1 should fall below 0.75 V. Release it. Expect above 2.60 V, never above the actual 3V3 rail. Do not join the input minus to output VCC.
 5. Power off and repeat for 2 to 8. Write down both readings. Check that adjacent channels do not change. If the board sources a high instead of sinking low, or only the indicator responds, stop and identify that version.
 
 **Check before moving on**. Each output passes open and closed. The 12 V side has no conductive path into a GPIO. The installed system will share DC return, so never rely on this board for isolation from mains.
 
 ### 1.5 Prove the bridge without a motor
 
-**Parts**. HiLetgo board, 12 V and 5 V supplies, leads, meter, 2.2 kΩ ¼ W resistor and a low-voltage switch. No motor or cabinet.
+**Parts**. HiLetgo board, 12 V and 5 V supplies, leads, meter, 2.2 kΩ ¼ W resistor, four 10 kΩ pull-downs and three normally open switches. No motor or cabinet.
 
 1. Follow the [BTS7960 table](hardware/connections.md#bridge). Set both supplies to a 0.10 A limit initially. Connect B+ and B− to the 12 V source and VCC/GND to the 5 V source. Join the returns. Leave both IS pins open. Put the resistor across M+ and M−. Put the meter across it, red on M+.
-2. Set RPWM, LPWM and both enables low. With power off, arrange switches or jumpers so each input can select ground or 5 V, never both. For jumpers, power off between every row. Power logic first with enables low. Apply 12 V. Follow the [truth table](hardware/connections.md#bridge). Test one direction, stop, then the other.
-3. Expect opposite signs close to the supply voltage with one PWM high and both enables high. Disable before changing direction. A floating disabled output has no guaranteed voltage to ground. The resistor should see nearly zero differential volts.
-4. End with all controls low. Drop motor supply first, then logic. Remove the resistor and tag both motor leads **parked**.
+2. With power off, connect each logic input to GND through its own 10 kΩ resistor. Use one normally open switch from +5 V to RPWM and another to LPWM. Use the third to apply +5 V to both enable inputs for this loose-module test only. Leave all switches open. No buffer outputs may be attached.
+3. Power logic first. Check all four inputs low. Apply 12 V. Follow the [truth table](hardware/connections.md#bridge) from top to bottom. Hold enable, press one direction, release direction, release enable. Verify zero before testing the other direction.
+4. Expect opposite signs close to the supply voltage with one PWM high and both enables high. Disable before changing direction. A floating disabled output has no guaranteed voltage to ground. The resistor should see nearly zero differential volts.
+5. End with all controls low. Drop motor supply first, then logic. Remove the resistor and tag both motor leads **parked**.
 
 **Check before moving on**. Both signs appear, disable removes drive and the board stays cool. This proves switching into about 5.5 mA. It says nothing about safe motor current.
 
 ### 1.6 Play a known track
 
-**Parts**. Player, backed-up microSD, reader, known speaker suitable for the player, 1 kΩ, bare ESP32 with the [test sketch](hardware/bench-test.md), USB cable and separate regulated 5 V.
+**Parts**. Player, backed-up microSD, reader, known speaker suitable for the player, 1 kΩ, optional 100 µF, bare ESP32 with the [test sketch](hardware/bench-test.md), USB cable and separate regulated 5 V.
 
 1. Format the backed-up card as FAT32 if needed. Put a short, quiet MP3 at `/mp3/0001.mp3`. Eject cleanly. Insert it with power off. Use a known 8 Ω speaker rated for at least 3 W for this test, or wait for the original to pass 3.3.
 2. Wire the [player pins](hardware/connections.md#player) temporarily. Use a single 1 kΩ between GPIO41 and RX. Connect both player grounds to 5 V return and join this to ESP32 GND. Keep the two positive supplies separate. If you have the 100 µF capacitor, fit it at the player with its positive lead at VCC and negative at GND. The speaker floats between SPK1 and SPK2.
@@ -289,11 +290,11 @@ The [parts list](hardware/bill-of-materials.md) separates these from the origina
 1. Trace P3-7 to the boards' supply inputs and P3-10 to return. On the matching ICE basket receiver, **local** P1-3 is 12 V in, P1-1 is ground and P1-2 is signal. Verify those traces to the 7805 and the 74LS05. P3-5 is the signal. The 12 V supply on the same plug does not set its logic voltage.
 2. Check each board separately. Use the confirmed supply only. With all outputs disconnected, start with a 0.10 A limit. Read DC volts between signal and its own return. On the receiver, also check the regulator's identified output for about 5 V. Break each beam separately with a card. Try both together. Record all readings. Never put a 12 V pull-up on P3-5.
 3. For P3-8, P3-11 and P3-12, log the three readings at left, center, right and every transition. Move a reflective target past the encoder if the mechanism resists. Never force a locked gearbox. Repeat in reverse. Keep the hoop power wires disconnected.
-4. If a line floats, first identify the output part and its allowed voltage and sink current. A floating meter reading is **not** a voltage rating. Only for a known 5 V tolerant open collector, add 10 kΩ to regulated 5 V with power off. Recheck both states. Then qualify it under the actual D-board load. Switch off before each change.
+4. If a line floats, first identify the output part and its allowed voltage and sink current. A floating meter reading is **not** a voltage rating. Only for a known 5 V tolerant open collector, add 10 kΩ to regulated 5 V with power off. Recheck both states. Record this as provisional. Repeat under the actual D-board load in 7.2. Switch off before each change.
 
 | Observed result | What you do |
 |---|---|
-| Known open collector, pulls low, releases to the test pull-up | For at least 5.1 mA available sink current and a 5 V rated line, fit D's 1 kΩ pull-up. Confirm at most 0.5 V low and at least 3.5 V high under load. Use this path for the matching basket. |
+| Known open collector, pulls low, releases to the test pull-up | For a 5 V rated line with enough sink current for the actual pull-up, plan a 1 kΩ resistor in 6.1. At 5 V allow up to 5.27 mA for a 5% resistor plus other loads. Confirm at most 0.5 V low and at least 3.5 V high under load in 7.2. Use this path for the matching basket. |
 | Documented driven 0 to 5 V logic | Leave D's pull-up out. Use D only if the output can source the required input current and meets the same loaded levels. |
 | Verified 12 V rated sinking output, or isolated contact | If it can sink the measured opto current at the highest rail voltage, bypass D for that channel. Use the contact path in the [channel table](hardware/connections.md#opto). This option excludes the basket. |
 | Driven 0 to 12 V | Only a verified source that can supply the measured input current may drive an individual opto pair. Use the sourcing alternative in the table. Do not connect it to D. |
@@ -387,7 +388,7 @@ Use the termination specified for each inlet, fuse holder and switch. Use rated 
 **Parts**. FNK0091, A, D, opto board, F, phase 3 worksheet and tagged P2 and P3 wires.
 
 1. Use the [opto table](hardware/connections.md#opto). Connect O1 through O8 to A1 and A2 in channel order. Wire the eight A output pads to FNK0091 L03 through L10. Connect the three confirmed dry switch lines to their minus inputs. Check that each closes to the traced return.
-2. Fit only the qualified D pull-ups. Bring P3-5 to D.2. Trace D pin 17 to opto 5−. The red +12 V lead goes to 5+ on the **other side of the driver**. Keep it off D.2. Apply the path you measured for ticket sense and each RE line.
+2. Fit only the qualified D pull-ups with power off and the socket empty. Defer D.1 to 8.2. Bring P3-5 to D.2. Trace D pin 17 to opto 5−. The red +12 V lead goes to 5+ on the **other side of the driver**. Keep it off D.2. Apply the path you measured for ticket sense and each RE line.
 3. For any deferred input leave its supply feed and signal disconnected at the cabinet. Use a temporary test switch as in 1.4 with the corresponding D output removed. Tag that reading as a simulation.
 
 **Check before moving on**. Ring out each path with power removed and ICs out where needed. Each GPIO has exactly one opto output. No two output terminals are joined. Park the cabinet plugs for phase 7.
@@ -430,7 +431,7 @@ Use the termination specified for each inlet, fuse holder and switch. Use rated 
 | TP4 | F.E1 then B and C1 pins 20 and 1 | F.E2 then each pin 10 | Close to TP3. Pin 19 to 10 near 0 V. | ____ |
 | TP5 | FNK0091 L01 | R20 | 3.15 to 3.45 V on USB | ____ |
 | TP6 | Opto VCC | Opto GND | Close to TP5 | ____ |
-| TP7 | C2 pin 10 then D pin 10 | Each pin 9 | Close to TP1 with F2 then F3 | ____ |
+| TP7 | D pin 10 then C2 pin 10 | Each pin 9 | Close to TP1 with F3 then F2 | ____ |
 | TP8 | E2.1 | E2.2 | 4.90 to 5.00 V during playback | ____ |
 | TP9 | F.D1 | F.D2 | Close to TP1 with F4 | ____ |
 | TP10 | Bridge VCC | Bridge logic GND | Close to TP3. B+ still disconnected. | ____ |
@@ -443,11 +444,13 @@ These are commissioning targets. Use the device limits as hard stops. A reading 
 
 **Parts**. Tested boards, Lite and breakout, USB cable, verified sensors, player, resistors and meter.
 
-1. Upload mode 0 to the bare controller first if you skipped 1.1. Remove USB. With power off, align the notches and insert the chips in their checked sockets. Test the controller by itself at TP5. Then add the opto and A for TP6. Confirm that the eight open lines are high. Check the difference with and without the breakout as described on the [pin sheet](hardware/connections.md#terminal-labels).
+1. Upload mode 0 to the bare controller first if you skipped 1.1. Remove USB. With power off, align the notches and insert the chips in their checked sockets. Check for folded legs. Test the controller by itself at TP5. Then add the opto and A for TP6. Confirm that the eight open lines are high. Check the difference with and without the breakout as described on the [pin sheet](hardware/connections.md#terminal-labels).
 2. Keep GPIO leads unplugged while independently powering modules. Once verified, power down and connect them. Bring up the 5 V receivers before the USB controller. Take the controller off first at shutdown. Never leave a driven signal connected to an unpowered receiver. Isolate each harness before a separate supply test.
-3. Fit F3 and power the sensor and D interface together. Test TP7 on D. Check each input as in 8.2. Add F2 with dummy loads only. Test TP7 on C2. Verify that the four outputs sit near door positive through their resistors at reset.
-4. Add the player. Measure TP8. Test F4 at TP9 without the display. Add bridge logic only at TP10. Check both enables and both PWMs low. Power-cycle with the dummy loads still in place. A reset must not command any load.
-5. Log current at idle and during sound and each test. Measure the 5 V rail during a cold start with both added capacitors. Stop on cycling, sag or overshoot. Use a scope for fast excursions if resets occur. A healthy unloaded reading does not rule out brownouts.
+3. Leave all dispenser connections off, including P2-9. Leave out the D.1 pull-up and isolate D pin 18 from opto 4 for the switch simulation. Ground unused D inputs on the board side only after isolating their pull-ups and sensor leads. Fit F3. Power the verified sensors and D together. Check TP7 on D.
+4. Measure each connected signal again at its D input to pin 9. Require at most 0.5 V low and at least 3.5 V high, within the sensor's rating. On each corresponding opto output require below 0.75 V and above 2.60 V. If any check fails, shut down and isolate that channel. Only now accept events in 8.2.
+5. Add F2 with dummy loads only. Test TP7 on C2. Verify that the four outputs sit near door positive through their resistors at reset. Keep an unidentified dispenser completely off the door feed.
+6. Add the player. Measure TP8. Test F4 at TP9 without the display. Add bridge logic only at TP10. Check both enables and both PWMs low. Power-cycle with the dummy loads still in place. A reset must not command any load.
+7. Log current at idle and during sound and each test. Measure the 5 V rail during a cold start with both added capacitors. Stop on cycling, sag or overshoot. Use a scope for fast excursions if resets occur. A healthy unloaded reading does not rule out brownouts.
 
 **Check before moving on**. Each added branch has a reading. The 5 V loads stay below F6's budget. The 12 V total includes the converter input, not the 5 V currents counted again. Keep headroom below F0, every fuse, the converter rating and cable limits.
 
@@ -471,7 +474,8 @@ These are commissioning targets. Use the device limits as hard stops. A reading 
 
 1. On a bare board use a dry switch to GND only. Try each input in this order. Fit leads with power removed. In the cabinet use the tested input stage. Do not short a powered sensor to ground to simulate it.
 2. Operate one control at a time. Check **only** the expected position changes. Log the resting and active bits. Insert a ball by hand through the stationary hoop. Block each beam separately. Move the encoder target through its safe range.
-3. For an unverified dispenser, use the isolated test switch on input 4 with D disconnected from that opto. For a verified sensor, pass one paper gap through the detector without energizing the feed motor. Repeat slowly and observe release.
+3. Simulate a ticket with a switch on opto 4 as in 7.2. For a real detector, first verify its separate supply and output in 3.4. Power down. Remove the test switch. Keep the feed motor and P2-11 disconnected. Only if you can isolate the motor, connect the verified sense path from 3.5. For D.1 remove the temporary ground. Before soldering a qualified pull-up, remove the chip and disconnect all leads. Repeat the resistance and polarity checks before reinserting D. Restore D pin 18 to 4− only for that path.
+4. Power the detector and its interface together. Repeat the loaded checks from 7.2. Pass one paper gap through the detector. Repeat slowly and observe release. If you cannot power both together or keep the feed motor off, stick to simulation.
 
 | Printed position | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
