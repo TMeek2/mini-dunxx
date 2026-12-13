@@ -181,8 +181,8 @@ img { max-width: 100%; }
   <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
   <div class="wrap">
     <h1>Mini Dunxx Rewire Map</h1>
-    <p class="warn"><b>Work in progress.</b> This map comes from the service manual and hasn't been tested on a running machine yet, and the firmware isn't written. Check every pin with a meter before cutting anything.</p>
-    <p class="lede">Every wire from the old ICE main board (HP2001X) to the new ESP32-S3 controller. <b>Tap any wire, pin or row to trace it</b> from the old plug, through the new board, to its ESP32 pin.</p>
+    <p class="warn"><b>Trace functions here. Wire from the <a href="connections.md">connection sheets</a>.</b> This view omits intermediate parts. Unplug the cabinet. Never put 12 V on P3-5. Removing the main board removes the AC fuse. Read the <a href="../build-guide.md">bench guide</a> first.</p>
+    <p class="lede"><b>Tap a wire, pin or row</b> to trace a signal from the HP2001X plugs to the Freenove Lite. Verify every lead before cutting. The cabinet firmware is still pending.</p>
   </div>
 </header>
 
@@ -223,15 +223,15 @@ img { max-width: 100%; }
       <div class="term c-mot">
         <h3>BTS7960 motor driver</h3>
         <dl>
-          <dt>M+</dt><dd>P3-1 and P3-2 (hoop motor +)</dd>
-          <dt>M−</dt><dd>P3-3 and P3-4 (hoop motor −)</dd>
-          <dt>B+</dt><dd>+12V strip (18 AWG)</dd>
+          <dt>M+</dt><dd>Verified P3-1/2 pair via one pigtail, phase 9 only</dd>
+          <dt>M−</dt><dd>Verified P3-3/4 pair via one pigtail, phase 9 only</dd>
+          <dt>B+</dt><dd>F5 and disconnect. Leave open.</dd>
           <dt>B−</dt><dd>GND strip (18 AWG)</dd>
           <dt>VCC</dt><dd>5V</dd>
           <dt>GND</dt><dd>GND strip</dd>
-          <dt>R_EN, L_EN</dt><dd>5V</dd>
-          <dt>RPWM</dt><dd>ESP32 GPIO 12</dd>
-          <dt>LPWM</dt><dd>ESP32 GPIO 13</dd>
+          <dt>R_EN, L_EN</dt><dd>B pins 13 and 12, separately buffered from GPIO14</dd>
+          <dt>RPWM</dt><dd>B pin 15 from GPIO12</dd>
+          <dt>LPWM</dt><dd>B pin 14 from GPIO13</dd>
           <dt>R_IS, L_IS</dt><dd>Leave unconnected</dd>
         </dl>
       </div>
@@ -249,11 +249,11 @@ img { max-width: 100%; }
       <div class="term c-in">
         <h3>Optocoupler board</h3>
         <dl>
-          <dt>Input COM</dt><dd>+12V strip (common anode / NPN setting)</dd>
-          <dt>IN1–IN8</dt><dd>Old input wires, see the plugs above</dd>
+          <dt>Input pairs</dt><dd>Individual + and − terminals. Verify input rating and polarity.</dd>
+          <dt>IN1–IN8</dt><dd>1 to 3 dry switches. Qualify 4 to 8 first. P3-5 goes through D to IN5.</dd>
           <dt>Output VCC</dt><dd>ESP32 3V3</dd>
           <dt>Output GND</dt><dd>GND strip</dd>
-          <dt>OUT1–OUT8</dt><dd>GPIO 4, 5, 6, 7, 15, 16, 17, 18</dd>
+          <dt>OUT1–OUT8</dt><dd>Via A and 3.3 V pull-ups to GPIO 4, 5, 6, 7, 15, 16, 17, 18</dd>
         </dl>
       </div>
     </div>
@@ -261,32 +261,32 @@ img { max-width: 100%; }
 
   <section aria-labelledby="t-power">
     <h2 id="t-power">Power</h2>
-    <div class="chain"><span>Original power cord</span><i>→</i><span>Power switch (back of front cabinet)</span><i>→</i><span>Mean Well L / N / ground</span><i>→</i><span>V+ through 10A fuse</span><i>→</i><span>+12V strip</span></div>
-    <p class="warn"><b>Set the Mean Well's input switch to match your mains (115V or 230V) before plugging in.</b> The wrong setting destroys the supply. Have someone who has done mains wiring check the cord, switch and Mean Well connections.</p>
+    <div class="chain"><span>Verified line fuse, switch, neutral and earth (5.1)</span><i>→</i><span>Guarded LRS-150-12</span><i>→</i><span>+V through F0, 10 A</span><i>→</i><span>Branch fuses</span></div>
+    <p class="warn"><b>Keep the cord unplugged until a qualified installer checks the protected AC path and 115/230 selector.</b> Start on isolated, current-limited DC.</p>
     <div class="rails">
       <div class="rail c-pwr">
         <div class="src">+12V strip</div>
         <ul>
-          <li>Harness +12V: P2-4, P2-5, P3-7, P4-5</li>
-          <li>BTS7960 B+</li>
-          <li>ULN2803 pin 10 (COM)</li>
-          <li>Optocoupler input COM</li>
-          <li>12V-to-5V converter input</li>
+          <li>F2 door, F3 sensors, F4 display, only after tracing</li>
+          <li>F5 to bridge B+ through disconnect, held open</li>
+          <li>C2 COM from F2 and D COM from F3</li>
+          <li>F3 to individual opto + terminals in sinking mode only</li>
+          <li>F1 to 12 V to 5 V converter. F6 protects its output.</li>
         </ul>
       </div>
       <div class="rail" style="--c: var(--brand)">
         <div class="src">5V (from the converter)</div>
         <ul>
-          <li>ESP32 5V pin</li>
+          <li>Use USB alone on the controller for bench tests. Leave the jack empty.</li>
           <li>DFPlayer VCC</li>
           <li>74HCT245 pin 20 (VCC) and pin 1 (DIR)</li>
-          <li>BTS7960 VCC, R_EN, L_EN</li>
+          <li>BTS7960 VCC. Drive both enables separately via B.</li>
         </ul>
       </div>
       <div class="rail c-in">
         <div class="src">3.3V (ESP32 3V3 pin)</div>
         <ul>
-          <li>Optocoupler output-side VCC</li>
+          <li>Optocoupler output VCC and pull-ups on A</li>
         </ul>
       </div>
       <div class="rail c-gnd">
@@ -297,7 +297,7 @@ img { max-width: 100%; }
           <li>ESP32 GND, DFPlayer GND, converter GND</li>
           <li>BTS7960 B− and GND</li>
           <li>ULN2803 pin 9</li>
-          <li>74HCT245 pins 10, 19 and unused inputs 5–9</li>
+          <li>Both HCT245 pins 10 and 19. Ground B pin 9 and C1 pins 6 to 9.</li>
         </ul>
       </div>
     </div>
@@ -312,8 +312,8 @@ img { max-width: 100%; }
           <li><b>Every wire:</b> one probe on the plug pin, one on the part it should reach. The manual's scan is blurry.</li>
           <li><b>P3-6 and P3-9:</b> probably the removed ball gate. Confirm, then tape off.</li>
           <li><b>P4-3 "Ball buttons":</b> find where it goes. Leave it unconnected for now.</li>
-          <li><b>RE1, RE2, RE3:</b> with 12V on P3-7, turn the hoop by hand. 0V to 12V, or 0V to floating, is fine. 0V to 5V means stop: those three need a 5V input stage. Open an issue before connecting them.</li>
-          <li><b>Start lamp:</b> one side should already get +12V from the harness.</li>
+          <li><b>RE1, RE2, RE3</b> Measure levels and prove sink or source ratings per 3.5. A floating wire has no known voltage rating.</li>
+          <li><b>Start lamp</b> Verify the feed, cold inrush and running current.</li>
           <li><b>Other plugs:</b> photograph any connector on the old board that isn't P2, P3 or P4 (power, rotating light, basketball lights).</li>
         </ul>
       </div>
@@ -321,11 +321,11 @@ img { max-width: 100%; }
         <h3>Bring it up one part at a time</h3>
         <ol>
           <li>Power only: check 12V, 5V and 3.3V with a meter. Nothing gets hot.</li>
-          <li>Inputs: coins, Start button, basket sensor and hoop position show up in the firmware's input test.</li>
-          <li>Hoop motor: slow speed first, then check the clutch still slips by hand.</li>
-          <li>Tickets: dispenser, ticket sense and the meters.</li>
-          <li>Display: score and hourglass.</li>
-          <li>Sound: speaker test, then the game.</li>
+          <li>Inputs on the serial sketch. Simulate unverified sensors.</li>
+          <li>Door outputs on dummy resistors. Keep the unmarked dispenser isolated.</li>
+          <li>Audio on an isolated speaker. Display signals with P4 unplugged.</li>
+          <li>Bridge logic with F5 out. Motion waits for phase 9.</li>
+          <li>Verify the clutch only with all power removed.</li>
         </ol>
       </div>
     </div>
@@ -339,23 +339,23 @@ const S = {
   coin1:['in','Coin 1','Optocoupler IN1','comes out on OUT1','GPIO 4','The coin switch closes to ground each time a coin drops.'],
   coin2:['in','Coin 2','Optocoupler IN2','comes out on OUT2','GPIO 5','Second coin chute. Standard games leave it unused; wire it anyway.'],
   start:['in','Start button','Optocoupler IN3','comes out on OUT3','GPIO 6','The big basketball Start button.'],
-  tixsense:['in','Ticket sense','Optocoupler IN4','comes out on OUT4','GPIO 7','Pulses once for each ticket the dispenser pushes out.'],
-  basket:['in','Basket sense','Optocoupler IN5','comes out on OUT5','GPIO 15','The light beam inside the hoop. It changes when a ball drops through.'],
-  re1:['in','Hoop position RE1','Optocoupler IN6','comes out on OUT6','GPIO 16','One of three signals from the striped-decal sensor behind the backboard. Measure its voltage before connecting.'],
-  re2:['in','Hoop position RE2','Optocoupler IN7','comes out on OUT7','GPIO 17','Second hoop-position signal. Measure its voltage before connecting.'],
-  re3:['in','Hoop position RE3','Optocoupler IN8','comes out on OUT8','GPIO 18','Third hoop-position signal. Measure its voltage before connecting.'],
-  startlamp:['out','Start lamp','ULN2803 pin 18','OUT1, switched by pin 1','GPIO 8','Lights the Start button. The lamp’s other side should already get +12V from the harness.'],
-  tixmotor:['out','Ticket motor','ULN2803 pin 17','OUT2, switched by pin 2','GPIO 9','Runs the ticket dispenser motor.'],
-  tixcount:['out','Ticket meter','ULN2803 pin 16','OUT3, switched by pin 3','GPIO 10','Clicks the ticket counter once per ticket.'],
-  coincount:['out','Coin meter','ULN2803 pin 15','OUT4, switched by pin 4','GPIO 11','Clicks the coin counter once per coin.'],
-  motp:['mot','Hoop motor +','BTS7960 M+','both P3-1 and P3-2 go here','GPIO 12 → RPWM','Turns the hoop one way. Put both + wires under the M+ screw.'],
-  motn:['mot','Hoop motor −','BTS7960 M−','both P3-3 and P3-4 go here','GPIO 13 → LPWM','Turns the hoop the other way. Put both − wires under the M− screw.'],
+  tixsense:['in','Ticket sense','Qualify D → IN4','comes out on OUT4','GPIO 7','Pulses once for each ticket the dispenser pushes out.'],
+  basket:['in','Basket sense','D.2 → opto IN5','OUT5 via A','GPIO 15','Use only a qualified 5 V pull-up on the LS05 signal. Never connect it to a 12 V input pair.'],
+  re1:['in','Hoop position RE1','Qualify D → IN6','comes out on OUT6','GPIO 16','One of three signals from the striped-decal sensor behind the backboard. Measure its voltage before connecting.'],
+  re2:['in','Hoop position RE2','Qualify D → IN7','comes out on OUT7','GPIO 17','Second hoop-position signal. Measure its voltage before connecting.'],
+  re3:['in','Hoop position RE3','Qualify D → IN8','comes out on OUT8','GPIO 18','Third hoop-position signal. Measure its voltage before connecting.'],
+  startlamp:['out','Start lamp','ULN2803 pin 18','via C1 channel 1','GPIO 8','Lights the Start button. The lamp’s other side should already get +12V from the harness.'],
+  tixmotor:['out','Dispenser command','C2 pin 17','via C1 and C2','GPIO 9','Keep disconnected until the control type, polarity and load pass 3.4.'],
+  tixcount:['out','Ticket meter','ULN2803 pin 16','via C1 channel 3','GPIO 10','Clicks the ticket counter once per ticket.'],
+  coincount:['out','Coin meter','ULN2803 pin 15','via C1 channel 4','GPIO 11','Clicks the coin counter once per coin.'],
+  motp:['mot','Hoop motor +','BTS7960 M+','both P3-1 and P3-2 go here','GPIO 12 → B → RPWM','Turns the hoop one way. Phase 9 only. Use a rated splice and one lead to M+.'],
+  motn:['mot','Hoop motor −','BTS7960 M−','both P3-3 and P3-4 go here','GPIO 13 → B → LPWM','Turns the hoop the other way. Phase 9 only. Use a rated splice and one lead to M−.'],
   data:['disp','Display data','74HCT245 pin 18','B1, fed from A1 (pin 2)','GPIO 21','Score and hourglass data, raised from 3.3V to the 5V the display expects.'],
   clock:['disp','Display clock','74HCT245 pin 17','B2, fed from A2 (pin 3)','GPIO 39','Clock for the display driver chips.'],
   enable:['disp','Display enable','74HCT245 pin 16','B3, fed from A3 (pin 4)','GPIO 40','Tells the display to show the new data.'],
   spk1:['snd','Speaker +','DFPlayer SPK1','original speaker','GPIO 41 → 1kΩ → RX','The ESP32 sends “play track” commands to the DFPlayer on GPIO 41.'],
   spk2:['snd','Speaker −','DFPlayer SPK2','original speaker','none','Never connect either speaker wire to ground.'],
-  p12:['pwr','+12V','+12V strip','fed by the Mean Well through the 10A fuse','none','Powers the coin door, sensors and display. Four harness wires land here.'],
+  p12:['pwr','+12V','Fused branches','F2, F3 and F4','none','Separate the door, sensor and display feeds. Leave unverified loads disconnected.'],
   gnd:['gnd','Ground','GND strip','shared by every board','none','One common ground for everything, including the ESP32.'],
   gate:['off','Old ball gate','Tape off','not connected','none','Probably the removed ball gate. Confirm with a meter, then tape both ends.'],
   bb:['off','“Ball buttons”','Leave unconnected','until you know what it does','none','The diagram labels this BALL BUTTONS. Trace it with a meter before connecting anything.'],
@@ -368,9 +368,9 @@ const CONN = [
   {id:'P4', name:'Display', pins:[[1,'Data','data'],[2,'Enable','enable'],[3,'Ball buttons (verify)','bb'],[4,'Clock','clock'],[5,'+12V','p12'],[6,'Ground','gnd']]}
 ];
 const MODS = [
-  {name:'Optocoupler board', sub:'12V in, 3.3V out', cat:'in', rows:[['coin1','IN1','OUT1',4],['coin2','IN2','OUT2',5],['start','IN3','OUT3',6],['tixsense','IN4','OUT4',7],['basket','IN5','OUT5',15],['re1','IN6','OUT6',16],['re2','IN7','OUT7',17],['re3','IN8','OUT8',18]]},
-  {name:'ULN2803', sub:'switches 12V loads', cat:'out', rows:[['startlamp','pin 18 OUT1','pin 1 IN1',8],['tixmotor','pin 17 OUT2','pin 2 IN2',9],['tixcount','pin 16 OUT3','pin 3 IN3',10],['coincount','pin 15 OUT4','pin 4 IN4',11]]},
-  {name:'BTS7960', sub:'hoop motor driver', cat:'mot', rows:[['motp','M+','RPWM',12],['motn','M−','LPWM',13]]},
+  {name:'Optocoupler board', sub:'sensors via D, outputs via A', cat:'in', rows:[['coin1','IN1','OUT1',4],['coin2','IN2','OUT2',5],['start','IN3','OUT3',6],['tixsense','IN4','OUT4',7],['basket','D → IN5','OUT5',15],['re1','IN6','OUT6',16],['re2','IN7','OUT7',17],['re3','IN8','OUT8',18]]},
+  {name:'ULN2803', sub:'C2 via C1 buffer', cat:'out', rows:[['startlamp','pin 18 OUT1','pin 1 IN1',8],['tixmotor','pin 17 OUT2','pin 2 IN2',9],['tixcount','pin 16 OUT3','pin 3 IN3',10],['coincount','pin 15 OUT4','pin 4 IN4',11]]},
+  {name:'BTS7960', sub:'via B, GPIO14 enables', cat:'mot', rows:[['motp','M+','RPWM',12],['motn','M−','LPWM',13]]},
   {name:'74HCT245', sub:'3.3V up to 5V', cat:'disp', rows:[['data','pin 18 B1','pin 2 A1',21],['clock','pin 17 B2','pin 3 A2',39],['enable','pin 16 B3','pin 4 A3',40]]},
   {name:'DFPlayer Mini', sub:'sound', cat:'snd', rows:[['spk1','SPK1','RX via 1kΩ',41],['spk2','SPK2','',null]]},
   {name:'Barrier strip', sub:'shared power', cat:'pwr', rows:[['p12','+12V','',null],['gnd','GND','',null]]},
@@ -422,7 +422,7 @@ function buildDiagram() {
     wires += `<path class="wire c-${r.cat}" data-sig="${r.sig}" d="M620 ${r.y} H 790"/>`;
     boxes += `<g class="c-${r.cat}" data-sig="${r.sig}" tabindex="0"><circle cx="790" cy="${r.y}" r="3.6" class="dot"/><text x="804" y="${r.y + 4}" class="gp">GPIO ${r.g}</text><text x="976" y="${r.y + 4}" class="s" text-anchor="end">${esc(S[r.sig][1])}</text></g>`;
   }
-  ['DevKitC-1 on Freenove breakout','Also on the ESP32:', '5V pin ← 5V converter', '3V3 → optocoupler outputs', 'GND → GND strip'].forEach((t, i) => {
+  ['FNK0099 on FNK0091','Also on the ESP32:', 'USB only for bench tests', '3V3 → optocoupler outputs', 'GND → GND strip'].forEach((t, i) => {
     boxes += `<text x="796" y="${bottom + 22 + i * 15}" class="s">${esc(t)}</text>`;
   });
   document.getElementById('diagram').innerHTML = `<g>${wires}</g><g>${boxes}</g>`;
@@ -469,11 +469,11 @@ function dip(title, cat, n, pins) {
   return s + '</svg>';
 }
 function buildDips() {
-  const uln = {1:['IN1 ← GPIO 8','out'],2:['IN2 ← GPIO 9','out'],3:['IN3 ← GPIO 10','out'],4:['IN4 ← GPIO 11','out'],5:['IN5 spare','off'],6:['IN6 spare','off'],7:['IN7 spare','off'],8:['IN8 spare','off'],9:['GND','gnd'],10:['COM → +12V','pwr'],11:['OUT8 spare','off'],12:['OUT7 spare','off'],13:['OUT6 spare','off'],14:['OUT5 spare','off'],15:['→ P2-2 coin meter','out'],16:['→ P2-1 ticket meter','out'],17:['→ P2-11 ticket motor','out'],18:['→ P2-3 start lamp','out']};
-  const hct = {1:['DIR → 5V','pwr'],2:['A1 ← GPIO 21','disp'],3:['A2 ← GPIO 39','disp'],4:['A3 ← GPIO 40','disp'],5:['A4 → GND','gnd'],6:['A5 → GND','gnd'],7:['A6 → GND','gnd'],8:['A7 → GND','gnd'],9:['A8 → GND','gnd'],10:['GND','gnd'],11:['B8 unused','off'],12:['B7 unused','off'],13:['B6 unused','off'],14:['B5 unused','off'],15:['B4 unused','off'],16:['→ P4-2 enable','disp'],17:['→ P4-4 clock','disp'],18:['→ P4-1 data','disp'],19:['OE → GND','gnd'],20:['VCC → 5V','pwr']};
+  const uln = {1:['IN1 ← C1 B1','out'],2:['IN2 ← C1 B2','out'],3:['IN3 ← C1 B3','out'],4:['IN4 ← C1 B4','out'],5:['IN5 → GND','off'],6:['IN6 → GND','off'],7:['IN7 → GND','off'],8:['IN8 → GND','off'],9:['GND','gnd'],10:['COM → F2','pwr'],11:['OUT8 spare','off'],12:['OUT7 spare','off'],13:['OUT6 spare','off'],14:['OUT5 spare','off'],15:['→ P2-2 coin meter','out'],16:['→ P2-1 ticket meter','out'],17:['P2-11 if qualified','out'],18:['→ P2-3 start lamp','out']};
+  const hct = {1:['DIR → 5V','pwr'],2:['A1 ← GPIO 21','disp'],3:['A2 ← GPIO 39','disp'],4:['A3 ← GPIO 40','disp'],5:['A4 ← GPIO 12','mot'],6:['A5 ← GPIO 13','mot'],7:['A6 ← GPIO 14','mot'],8:['A7 ← GPIO 14','mot'],9:['A8 → GND','gnd'],10:['GND','gnd'],11:['B8 unused','off'],12:['B7 → L_EN','mot'],13:['B6 → R_EN','mot'],14:['B5 → LPWM','mot'],15:['B4 → RPWM','mot'],16:['→ P4-2 enable','disp'],17:['→ P4-4 clock','disp'],18:['→ P4-1 data','disp'],19:['OE → GND','gnd'],20:['VCC → 5V','pwr']};
   document.getElementById('dips').innerHTML =
-    `<div class="dip"><h3>ULN2803 · lamp, ticket and meter driver</h3>${dip('ULN2803', 'out', 18, uln)}<p class="sub">Each output pulls its wire to ground. The lamp, motor or meter already gets +12V on its other side.</p></div>` +
-    `<div class="dip"><h3>74HCT245 · display signal booster</h3>${dip('74HCT245', 'disp', 20, hct)}<p class="sub">Raises the ESP32's 3.3V signals to the 5V the display board expects.</p></div>`;
+    `<div class="dip"><h3>C2 · ULN2803APG</h3>${dip('ULN2803', 'out', 18, uln)}<p class="sub">Each output pulls its wire to ground. Check supply, current and polarity before connecting. Use the second APG on board D for sensors.</p></div>` +
+    `<div class="dip"><h3>B · SN74HCT245N</h3>${dip('74HCT245', 'disp', 20, hct)}<p class="sub">B drives verified display and bridge inputs. C1 is a second buffer for C2.</p></div>`;
 }
 
 let current = null;
