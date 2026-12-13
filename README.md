@@ -4,7 +4,7 @@
 
 <p align="center">Bring a 2000s kids' basketball arcade machine back to life with an ESP32-S3.<br>Keep the cabinet, hoop, display, coin door and ticket dispenser. Replace the dead main board. Write your own games.</p>
 
-<p align="center"><a href="https://tmeek2.github.io/mini-dunxx/web/">Try the control page</a> · <a href="https://tmeek2.github.io/mini-dunxx/docs/hardware/wiring-map.html">Wiring map</a> · <a href="docs/build-log/">Build log</a></p>
+<p align="center"><a href="https://tmeek2.github.io/mini-dunxx/web/">Try the control page</a> · <a href="https://tmeek2.github.io/mini-dunxx/docs/hardware/wiring-map.html">Wiring map</a> · <a href="docs/build-guide.md">Bench guide</a> · <a href="docs/build-log/">Build log</a></p>
 
 ## What this is
 
@@ -12,12 +12,12 @@ The [ICE Mini Dunxx](docs/machines/ice-mini-dunxx.md) is a kids' redemption bask
 
 You get:
 
-- **A wiring plan** from every pin on the old connectors to the new board, with an [interactive map](https://tmeek2.github.io/mini-dunxx/docs/hardware/wiring-map.html).
-- **A parts list** that comes to a little under $300, mostly from Amazon.
+- **A [bench guide](docs/build-guide.md)** with a USB test sketch, printable [wiring tables](docs/hardware/connections.md) and [perfboard layouts](docs/hardware/perfboards.md).
+- **A [parts list](docs/hardware/bill-of-materials.md)** for the Freenove Lite build, including what can wait until installation.
 - **A hoop motor upgrade** for worn, grinding gearmotors.
 - **Dunxx HQ**, an animated control page the ESP32 serves on your Wi-Fi. It has a live scoreboard, a hoop radar, a curve editor for the hoop's speed, a top-10 board with arcade initials, a test bench and a full-screen scoreboard for a TV. It runs a demo machine when no cabinet is connected, so you can [try it now](https://tmeek2.github.io/mini-dunxx/web/).
 - **Agent access over MCP**, off by default: an assistant on your network can read the machine, change settings or use the test bench, at the level you pick ([web/MCP.md](web/MCP.md)).
-- **Firmware** that runs the game. This is the next step and isn't written yet.
+- **A [firmware plan](firmware/README.md)**. The game firmware is still unwritten. The bench sketch tests individual circuits.
 
 ![The control page in demo mode: scoreboard, hoop radar and play-by-play](docs/images/control-page.jpg)
 
@@ -25,11 +25,11 @@ You get:
 
 | Piece | State |
 |---|---|
-| Machine research and wiring plan | Done |
-| Parts | Ordered, waiting on delivery |
+| Wiring plan | Ready for bench checks. Verify the harness before cutting. |
+| Parts | Controller and main modules ordered. Check the remaining [bench parts](docs/hardware/bill-of-materials.md#additional-parts-for-the-bench). |
 | Control page and protocol | Done ([web/](web/)) |
 | Firmware | Not started ([firmware/](firmware/)) |
-| Hoop motor swap | Parts ordered |
+| Hoop motor swap | Pending. No replacement motor ordered. |
 
 Progress is posted in the [build log](docs/build-log/).
 
@@ -41,8 +41,8 @@ The approach works for most redemption games with a dead board. Their parts are 
 
 1. Read [Safety](docs/safety.md). The cabinet runs on mains power.
 2. Identify your machine and find its service manual ([Mini Dunxx](docs/machines/ice-mini-dunxx.md)).
-3. Buy the parts in the [bill of materials](docs/hardware/bill-of-materials.md).
-4. Follow the [wiring guide](docs/hardware/wiring.md), one part at a time.
+3. Check what you already have against the [bill of materials](docs/hardware/bill-of-materials.md).
+4. Start the [build guide](docs/build-guide.md) with a USB cable. Leave the cabinet unplugged and the motor disconnected.
 5. Open [web/index.html](web/index.html) in a browser to see the control page.
 
 ## Repository layout

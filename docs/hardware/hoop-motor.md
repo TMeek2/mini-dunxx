@@ -1,5 +1,6 @@
 # Hoop motor
 
+**No replacement has been ordered.** Keep F5 out. Follow [phase 9](../build-guide.md#9-add-the-hoop-motor-later) for fit, current limits and motion tests.
 The hoop slides side to side on a small DC gearmotor through a slip clutch. On a 20-year-old machine the gearbox is often worn: it grinds, the hoop wobbles, and there's play in the output shaft. Worn gears and bearings cause that, and the motor itself is usually fine.
 
 ## The original
@@ -54,10 +55,10 @@ Four standoffs join the plates so the motor shaft, coupling and bearing stay in 
 
 | Motor | Speed | Notes | About |
 |---|---|---|---|
-| 12V worm gearmotor, 40 RPM, 8mm D shaft (31ZY gearbox) | 40 RPM free, about 30 loaded | Self-locking, about 3.9 N·m rated, 1.6A. Output is at a right angle, so check it fits sideways in the motor housing. M4 mounting holes on 36.5 × 24.5mm. [Example, B07F8TGB9L](https://www.amazon.com/dp/B07F8TGB9L). This build uses it | $29 |
+| 12V worm gearmotor, 40 RPM, 8mm D shaft (31ZY gearbox) | 40 RPM free, about 30 loaded | Self-locking, about 3.9 N·m rated, 1.6A. Output is at a right angle, so check it fits sideways in the motor housing. M4 mounting holes on 36.5 × 24.5mm. [Example, B07F8TGB9L](https://www.amazon.com/dp/B07F8TGB9L). Candidate only. Verify the exact winding and stall current. | $29 |
 | goBILDA 5203 Yellow Jacket, 139:1 | 43 RPM | Quiet steel planetary gears, ball bearings and a built-in encoder that could report exact hoop position. [goBILDA / ServoCity](https://www.servocity.com/5203-series-yellow-jacket-planetary-gear-motors/) | $55 |
 
-Both run on the BTS7960 driver. The firmware can slow a motor down with PWM but can't speed it past its rated RPM, so pick one at least as fast as you want the hoop at its quickest. For comparison, another maker's moving-hoop game uses 32 RPM.
+Check voltage, stall current, driver cooling and protection for the exact motor first. The 43 RPM 5203-2402-0139 has an 8 mm REX shaft and a 9.2 A stall rating at 12 V. Check the [manufacturer data](bench-sources.md#motion). Use a matching hub. The firmware can slow a motor down with PWM but can't speed it past its rated RPM, so pick one at least as fast as you want the hoop at its quickest. For comparison, another maker's moving-hoop game uses 32 RPM.
 
 A self-locking worm gear can't be back-driven. If the clutch is stuck, a hit on the hoop goes straight into the gearbox, so check that the clutch slips by hand before the first game.
 
