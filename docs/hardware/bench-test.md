@@ -5,13 +5,15 @@ This is a diagnostic for [phase 8](../build-guide.md#8-flash-and-test). It runs 
 > [!CAUTION]
 > Unplug the motor wires and remove F5. Disconnect the ticket dispenser and P4. For the detector-only exception in 8.2, keep the feed motor and P2-11 physically disconnected. Unplug all output loads for upload and reset. Use one USB source for the controller. Never feed its 5 V screw at the same time. Power off before changing any wire. See the [power paths](connections.md#power-path).
 
+Use the bare FNK0099 Lite or a bare 44-pin YEJMKJ spare for the first test. Only the Lite fits the FNK0091. Follow the [board and flash settings](../build-guide.md#81-load-the-test-sketch) for your actual module.
+
 ### 8.1 Copy and upload
 
-**Parts**. Computer, data cable and bare ESP32-S3. Use the [upload settings](../build-guide.md#81-load-the-test-sketch).
+**Parts**. Computer, USB data cable, bare ESP32-S3 and a jumper or dry switch.
 
 1. Create a new Arduino sketch named `DunxxBench`. Replace the entire editor contents with the code below. Leave `mode` at 0.
 2. Upload. Open Serial Monitor at 115200, **no line ending**. Send one character at a time. The first column of digits is coin 1. The last is RE3. The values are raw pin levels. An open input normally reads 1. A change at the screw is more useful than an indicator LED.
-3. For a bare board, touch a test switch wired between GPIO4 and GND. Do not touch a supply pin. The first bit should change on press and release. With no switch, fit a jumper with power off, restart and compare. Remove power before removing it.
+3. Expect `11111111` with the bare inputs open. Unplug USB. Fit a dry switch between GPIO4 and GND, then reconnect USB. Expect `01111111` while pressed. You can also use a jumper and compare two boots. Remove power before every wiring change.
 
 **Check before moving on**. You see `mode 0` and the recurring line of eight digits. A USB reset leaves all output commands low. Save the sketch before any mode change.
 

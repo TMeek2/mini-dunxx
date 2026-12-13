@@ -1,6 +1,6 @@
 # Hoop motor
 
-**No replacement has been ordered.** Keep F5 out. Follow [phase 9](../build-guide.md#9-add-the-hoop-motor-later) for fit, current limits and motion tests.
+**No replacement or coupling parts have been ordered.** Check the existing BB2009 for repair first. The [bench supplies](bill-of-materials.md#additional-parts-for-the-bench) cover the electronics. Keep F5 out. Follow [phase 9](../build-guide.md#9-add-the-hoop-motor-later) for fit, current limits and motion tests.
 The hoop slides side to side on a small DC gearmotor through a slip clutch. On a 20-year-old machine the gearbox is often worn: it grinds, the hoop wobbles, and there's play in the output shaft. Worn gears and bearings cause that, and the motor itself is usually fine.
 
 ## The original
@@ -21,7 +21,7 @@ The hoop slides side to side on a small DC gearmotor through a slip clutch. On a
 | Rebuild the original | About $100 plus parts | [Pinball Resource](https://www.pbresource.com/motor.html) rebuilds Multi Products gearmotors, typically in about a week. Call before shipping |
 | New original motor | About $230–335 | ICE and Betson list BB2009; new-old-stock shows up on eBay |
 | Custom from Multi Products | Quote | They build 9000-series units to order, including 12V windings and steel gears |
-| Replacement gearmotor coupled to the original clutch | $55–120 | Cheapest and quietest, but needs a mounting plate and a coupling. Described below |
+| Replacement gearmotor coupled to the original clutch | $55–120 | Requires a mounting plate and a coupling. Check fit and current first. |
 
 We couldn't find anyone online who had already upgraded this motor, so the coupled design below is new. Results will go in the [build log](../build-log/).
 
@@ -49,7 +49,7 @@ Four standoffs join the plates so the motor shaft, coupling and bearing stay in 
 1. Output shaft diameter inside the clutch: 3/8" (9.5mm) or 1/2" (12.7mm).
 2. The old gearbox mounting holes: count, spacing, screw size.
 3. Distance from the mounting face to the clutch.
-4. Hoop speed: time a full side-to-side trip with the old board, if it still runs.
+4. Record any known travel time. Do not reconnect the dead board. If you have no reliable timing, wait for the guarded motion tests in phase 9.
 
 ### Motor choices
 
@@ -63,6 +63,8 @@ Check voltage, stall current, driver cooling and protection for the exact motor 
 A self-locking worm gear can't be back-driven. If the clutch is stuck, a hit on the hoop goes straight into the gearbox, so check that the clutch slips by hand before the first game.
 
 ### Coupling parts (3/8" shaft)
+
+These are examples for a measured fit. Check both shaft profiles. A round 8 mm bore does not establish compatibility with the REX shaft.
 
 | Part | Example | About |
 |---|---|---|

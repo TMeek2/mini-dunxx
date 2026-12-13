@@ -1,6 +1,6 @@
 # Dunxx HQ protocol
 
-`web/index.html` is the whole control page: one file, no build step, about 41 KB gzipped. The ESP32 serves it gzipped from LittleFS at `/`, and the page talks to the firmware over one WebSocket at `/ws`. Every message is a JSON object.
+The simulator implements this protocol. The [cabinet firmware](../firmware/README.md) for the Freenove Lite is still planned. It will serve the gzipped control page from LittleFS at `/` and use one WebSocket at `/ws`. Every message is a JSON object. The [USB diagnostic](../docs/hardware/bench-test.md) only speaks serial.
 
 When no cabinet answers within 2.5 seconds, or the page is opened as a file, with `?demo`, or from GitHub Pages, a simulated machine runs inside the page. The simulator speaks this same protocol, so it doubles as the reference for the firmware.
 
@@ -11,7 +11,7 @@ When no cabinet answers within 2.5 seconds, or the page is opened as a file, wit
 | `hello` | `fw`, `settings`, `scores`, `stats`, `lines`, `agents`, optional `sim` | Reply to the `hello` command |
 | `state` | `mode` (`attract`, `game`, `over`, `test`), `score`, `time` (seconds left, float), `len`, `credits`, `freePlay`, `hi` (`{name, score}` or null), `today` (`{games, tickets, best}`) | 10 times a second |
 | `hoop` | `pos` (0 left to 1 right), `dir` (1 or -1), `speed` (motor duty, 0–100) | 20 times a second |
-| `io` | `in` (bits 0–7: coin 1, coin 2, start, ticket sense, basket, RE1, RE2, RE3), `out` (bits 0–3: start lamp, ticket motor, ticket counter, coin counter) | 10 times a second |
+| `io` | `in` (bits 0–7: coin 1, coin 2, start, ticket sense, basket, RE1, RE2, RE3), `out` (bits 0–3: start lamp, dispenser command, ticket counter, coin counter) | 10 times a second |
 | `coin` | `slot` (1, 2, or 0 for a credit comped from a control page or an agent), `credits` | Coin accepted |
 | `start` | `credits` | Game starts |
 | `basket` | `score`, `pos` (hoop position at the make), `streak` (makes inside the on-fire window) | Every basket |
@@ -43,7 +43,9 @@ When no cabinet answers within 2.5 seconds, or the page is opened as a file, wit
 | `agents` | optional `level`, optional `auth` | Change agent access and save it; reply with `agents`. Unknown values are ignored |
 | `agentsToken` | | Make a new agent token, which ends the old one; reply with `agents` |
 
-The firmware must stop the motor on its own if a `jog` stream goes quiet, such as when a phone locks mid-jog. A 300 ms timeout is enough.
+The page calls output bit 1 **Ticket motor** and sends `tixMotor`. Keep that command name. It requests one ticket. It does not identify the electrical interface at P2-11. Leave the dispenser disconnected through the [identification checks](../docs/build-guide.md#34-identify-the-ticket-dispenser). Use a dummy load for the [GPIO9 pulse test](../docs/build-guide.md#83-test-the-door-outputs).
+
+For a lost `jog` stream, the firmware must drop both PWM outputs and both bridge enables within 300 ms. Test this with motor power disconnected. Follow the [motion checks](../docs/build-guide.md#92-prove-electrical-and-mechanical-protection) before fitting F5.
 
 ## Settings
 

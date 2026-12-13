@@ -1,8 +1,8 @@
 # Agent access (MCP)
 
-The cabinet can let an assistant on your network read the machine and, if you allow it, change settings or drive the test bench. It speaks the [Model Context Protocol](https://modelcontextprotocol.io) (MCP), so any MCP client can connect: Claude Code, Claude Desktop, Cursor, and other agents.
+The demo server implements the [Model Context Protocol](https://modelcontextprotocol.io) (MCP). You can use it to read the simulated machine and test access to settings and controls. The [USB sketch](../docs/hardware/bench-test.md) has no network endpoint. Keep remote hardware access off until the [cabinet checks](../docs/build-guide.md#85-record-what-works) pass.
 
-Access starts off. Turn it on in the control page's **Garage** tab, on the **Agents** card.
+Access starts off. For the demo, use the control page's **Garage** tab and **Agents** card.
 
 ## Try it before the hardware exists
 

@@ -1,6 +1,6 @@
 # Adding a machine
 
-The controller in this repo isn't specific to the Mini Dunxx. Most redemption and kiddie arcade games from the 1990s and 2000s are built from the same parts: switches, sensors, lamps, a DC motor, a ticket dispenser, a serial score display and a speaker. If yours has a dead board, you can probably run it with the same five modules.
+Many redemption games share the same kinds of switches, sensors, lamps and motors. Use the [Mini Dunxx parts list](../hardware/bill-of-materials.md) as a reference. Read [Safety](../safety.md) first. Every machine needs its own supply, load and fuse checks.
 
 ## 1. Find the manual
 
@@ -8,18 +8,20 @@ Search the maker's parts site, Betson Parts, and the Arcade Museum (KLOV) for th
 
 ## 2. List every connector pin
 
-Photograph the old board's connectors. For each pin, write down the signal name from the schematic and where the wire goes in the cabinet. Check each one with a meter.
+Unplug every power source. Photograph the old board's connectors. For each pin, write down the signal name from the schematic and where the wire goes in the cabinet. Check each one with a meter.
 
 ## 3. Sort pins into blocks
 
-| If the wire goes to | It's a | Connect it to |
+| If the wire goes to | Verify first | Possible path after checks |
 |---|---|---|
-| A coin switch, button, ticket notch sensor, IR or reflective sensor | Input pulled to ground | Optocoupler input |
-| A lamp, solenoid, counter or ticket motor fed from +12V | Low-side load | ULN2803 output |
-| A motor that runs both ways | Reversing DC motor | BTS7960 |
-| A score or timer display board with data and clock lines | Serial display | 74HCT245, then the ESP32 |
-| A speaker | Audio | DFPlayer Mini |
-| +12V, +5V or ground | Power | Barrier strips |
+| Coin switch or button | Isolated dry contact and current rating | Verified optocoupler pair, then A to the ESP32 |
+| Ticket detector or optical sensor | Supply, polarity, output type and current | [Sensor checks](../build-guide.md#35-measure-basket-and-position-signals), then D if needed, optocoupler and A |
+| Lamp or meter | Low-side drive, peak and continuous current, thermal limits | ESP32 through C1 to C2 with COM on the protected load supply |
+| Ticket dispenser | Model and command type | [Identify the interface](../build-guide.md#34-identify-the-ticket-dispenser). Leave unknown leads isolated. |
+| Reversing motor | Voltage, stall current, stops, clutch and protection | Buffer B to the BTS7960 logic. Keep motor power off during tests. |
+| Score or timer display | Logic family, direction and protocol | ESP32 through B (SN74HCT245N) to compatible 5 V inputs |
+| Speaker | Impedance, rating and isolation | DFPlayer Mini SPK1 and SPK2, neither grounded |
+| Power | Each rail, return path and protection | Separate fused branches and verified DC returns |
 
 Anything that doesn't fit, such as a 24V motor, AC lamps or a display with its own protocol, is worth an issue before you wire it.
 

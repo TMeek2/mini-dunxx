@@ -6,6 +6,8 @@ Use these during [phase 2](../build-guide.md#2-build-the-perfboards). Keep the [
 
 ## Stock
 
+Start with passive board A using the original supplies. From the [ordered assortments](bill-of-materials.md#additional-parts-for-the-bench), set aside two 100 nF ceramics marked 104 for B and C1. Use the 100 µF 16 V electrolytic on E and the 470 µF 16 V one on F. Match the footprint before soldering.
+
 The [matching kit listing](https://www.amazon.ca/dp/B0G4QTPVZ8) shows five sizes. The grid counts below come from the product photo. They exclude elongated end pads and mounting holes. Check the boards in your hand. Do not assume the printed numbering matches.
 
 | Size | Regular holes pictured, across × down | Use | Left over |
@@ -252,7 +254,7 @@ Use the **5.08 mm** green plug and base sets. The smaller 2.54 mm blocks in the 
 
 ### 2.4 E and F
 
-**Parts**. 30 × 70 mm board E, 50 × 70 mm board F, eight plug sets, DFPlayer, insulated wire and heat shrink.
+**Parts**. 30 × 70 mm board E, 50 × 70 mm board F, eight plug sets, DFPlayer, one 100 µF and one 470 µF electrolytic (both 16 V), insulated wire and heat shrink.
 
 1. Keep the player on an insulated support alongside E. Run short pigtails from its marked pins to the H-column pads below. Solder at both ends. Slide shrink onto the leads before soldering and cover exposed player joints individually. Do not force the player's two rows into perfboard holes. Twist the two speaker wires together.
 2. Fit CE, 100 µF 16 V, close to the player. Put positive at F10 and the stripe at F12 **on E**. On F fit CF, 470 µF 16 V, positive H21 and stripe J21. Form the leads to 5.08 mm pitch without bending against the seal. Leave both vents clear. Check polarity before power.

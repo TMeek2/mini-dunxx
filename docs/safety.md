@@ -1,27 +1,29 @@
 # Safety
 
-This project rewires a machine that plugs into the wall and has a motor that moves near kids' hands. Take these seriously.
+**Start with [one bare ESP32-S3 on USB](build-guide.md#81-load-the-test-sketch).** Leave the cabinet unplugged and the motor disconnected. You can also use an enclosed, isolated, current-limited DC source for [loose modules](build-guide.md#12-establish-a-safe-12-v-source). Secure the boards on insulating supports.
 
 ## Mains power
 
-- **Unplug the cabinet before opening it.** Turning off the switch isn't enough; the cord and switch stay live.
-- The power supply's input side (L, N and ground) carries mains voltage. If you haven't wired mains before, have someone who has check the cord, switch and supply connections before the first plug-in.
-- **Set the Mean Well's input voltage switch** to match your mains (115V or 230V) before plugging in. The wrong setting destroys the supply.
-- Keep the cabinet's ground wire connected to the supply's ground terminal and to the metal chassis parts it was bonded to.
-- Use slow-blow fuses where the original used slow-blow (MDQ) fuses, at the original ratings. Put a 10A fuse on the 12V output.
-- Cover the supply's terminal block so nothing can touch it when the back panel is open.
+- Unplug the cabinet before opening it. Remove USB and bench power too. The ON/OFF switch alone cannot make the cabinet safe.
+- Removing the HP2001X removes the original AC fuse and both DC fuses. The ordered automotive holders and blades are **DC only**. Keep the Mean Well LRS-150-12 disconnected until a qualified installer completes [5.1](build-guide.md#51-have-the-ac-section-installed-and-checked), even for a bench test.
+- Have the installer check the existing cord, plug, switch, strain relief, protective earth bonds and terminal guards. With the supply disconnected, verify its selector against local service. Use 115 for verified 120 V service.
+- The installer must size the enclosed line fuse and holder for this installation and its startup current. The 4 A time-delay 3AG example for 120 V is provisional. The old fuse ratings applied to the original board.
+- Close the guarded compartment and cabinet before applying AC. Read only insulated external DC test points. Unplug and verify zero volts before moving a clip or changing a connection.
 
 ## Low-voltage side
 
-- Wire everything with power off. Check the 12V, 5V and 3.3V rails with a meter before connecting the ESP32 or modules.
-- All grounds connect together. A missing ground is the most common cause of strange behavior.
-- Don't feed 12V signals straight into the ESP32. Its pins are 3.3V only; inputs go through the optocoupler board.
+- Keep the 44-pin boards out of the FNK0091. Seat only the matching Lite with all power off. Use its UART USB port for testing. Leave the barrel jack and 5 V screw empty. Check the [revision and feed path](hardware/connections.md#power-path) before standalone use.
+- Follow the [fuse schedule](hardware/connections.md#fuses). F0 protects the 12 V trunk. F1 through F5 protect separate 12 V branches. F6 protects the 5 V output. Disconnect unused feeds at the source. Never increase a fuse to get through startup.
+- Identify the unmarked converter leads and optocoupler variant before applying power. Verify the rails in [phase 7](build-guide.md#7-power-up-in-stages) before connecting loads. Never parallel supplies.
+- C2 and D need a verified DC return from F.E2 to T−1. Follow [5.3](build-guide.md#53-distribute-5-v-and-33-v) with USB disconnected. Stop if the return is unknown or the converter needs a bond that its maker forbids. Never use protective earth, chassis or the USB shield as a DC return.
+- Keep both speaker leads isolated from ground. ESP32 GPIOs take **3.3 V logic only**. Never apply 12 V to basket signal P3-5. Use the [sensor checks](build-guide.md#35-measure-basket-and-position-signals) before connecting any signal.
+- Leave the [unmarked dispenser](build-guide.md#34-identify-the-ticket-dispenser) disconnected. Test its command with a dummy resistor. Keep the display unplugged until you know its supply, logic and protocol.
 
 ## The hoop
 
-- The moving hoop is a pinch point. Keep hands clear during motor tests, and test at low speed first.
-- Keep the original slip clutch working. It protects both the gearbox and fingers when someone grabs the hoop.
-- The firmware has to stop the motor when the position sensor stops changing, and when a phone stops sending jog commands from the test bench.
+- Keep F5 out and the motor wires insulated through phase 8. The [USB diagnostic](hardware/bench-test.md) cannot control motion safely.
+- Before [phase 9 motion tests](build-guide.md#9-add-the-hoop-motor-later), verify the slip clutch, stall current, independent current protection, disconnect and guards. Keep everyone clear of the travel path.
+- Prove that reset, position faults and lost jog commands disable both bridge enables with motor power disconnected first. A fuse alone cannot stop a jam safely.
 
 ## The network
 

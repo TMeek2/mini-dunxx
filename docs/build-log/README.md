@@ -4,6 +4,7 @@ Progress posts, newest first. Each post is one Markdown file named `YYYY-MM-DD-s
 
 | Date | Post |
 |---|---|
+| 2026-12-12 | [What arrived and what we can test on USB](2026-12-12-bench-supplies.md) |
 | 2026-12-10 | [Dunxx HQ, the control page](2026-12-10-control-page.md) |
 | 2026-12-09 | [Identifying the machine and planning the rebuild](2026-12-09-planning-the-rebuild.md) |
 

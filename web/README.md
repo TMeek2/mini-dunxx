@@ -2,6 +2,8 @@
 
 `index.html` is the whole control page: one file, no build step, no frameworks. The ESP32 will serve it on the home network. [Try the demo](https://tmeek2.github.io/mini-dunxx/web/).
 
+The [USB bench sketch](../docs/hardware/bench-test.md) runs on the Lite or a bare 44-pin spare. It has no Wi-Fi server. Use [Serial Monitor](../docs/build-guide.md#81-load-the-test-sketch) for physical checks while game firmware is pending. The Garage controls operate the simulator in demo mode.
+
 ## Run it
 
 Open `index.html` in a browser. Opened as a file, with `?demo`, or from GitHub Pages, it runs a demo machine inside the page that plays a game every 20 seconds or so. Served from the cabinet, it connects to the firmware over a WebSocket at `/ws` and falls back to the demo if nothing answers within 2.5 seconds.
@@ -10,7 +12,7 @@ The firmware and the page talk through the messages in [PROTOCOL.md](PROTOCOL.md
 
 ## Agents
 
-An assistant on your network can read the machine, or change it if you allow it, over MCP. Turn it on in the Garage tab. [MCP.md](MCP.md) has the details, and `node web/mcp/demo-server.mjs` runs the demo machine with the real endpoint so you can try an agent today.
+Use [MCP](MCP.md) with the demo server to test access levels. Run `node web/mcp/demo-server.mjs` from the repository root. Keep remote hardware access off during the rebuild.
 
 ## Two styles
 

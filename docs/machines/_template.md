@@ -32,9 +32,9 @@ One or two sentences: what the game is, what the cabinet looks like, how it play
 
 ### P1: name (N pins)
 
-| Pin | Signal | Block (optocoupler, ULN2803, BTS7960, 74HCT245, DFPlayer, power) |
-|---|---|---|
-| 1 | | |
+| Pin | Signal and far end | Measured levels or current | Interface, fuse or hold reason |
+|---|---|---|---|
+| 1 | | | |
 
 ## Open questions
 

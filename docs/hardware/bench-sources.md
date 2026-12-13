@@ -49,20 +49,35 @@ Use the [DFRobot pin diagram and specifications](https://wiki.dfrobot.com/dfr029
 
 ## Orders
 
-Use the [bill of materials](bill-of-materials.md) for each item link. The [arrival checklist](../build-guide.md#02-check-off-the-december-order) separates the original order, on-hand items and the later controller purchase. The links below are seller references for a physical cross-check. They are not specifications for an unidentified part.
+Use the [bill of materials](bill-of-materials.md) for each item link. The [arrival checklist](../build-guide.md#02-check-off-the-december-order) covers the original supplies and the separately ordered Lite two-pack. Use the [second checklist](bill-of-materials.md#additional-parts-for-the-bench) to check off the five additional items. The links below are seller references for a physical cross-check. They are not specifications for an unidentified part.
 
 | Compare | Check on the bench |
 |---|---|
 | [DIANN](https://www.amazon.com/dp/B0BPRV1K6Q), [same identifier on a second storefront](https://www.amazon.ca/dp/B0BPRV1K6Q) | Red and black input pair, yellow and black output pair on the pictured fixed 12 V to 5 V unit. A common black lead alone cannot identify the positive leads. |
 | [Perfboard photo](https://www.amazon.ca/dp/B0G4QTPVZ8), [socket kit](https://www.amazon.ca/dp/B0DJNCKSTY), [terminal drawing](https://www.amazon.com/dp/B0F228R2Q5) | Count only the regular grid. Check the 2.54 mm hole pitch, 7.62 mm DIP rows, terminal body clearance and pin size. Forty terminal pieces make twenty plug/base pairs. Confirm drilling on a scrap pad. |
 | [Resistors](https://www.amazon.com/dp/B0F4P352BB), [ceramics](https://www.amazon.com/dp/B0C1V8Q93P), [electrolytics](https://www.amazon.com/dp/B0C1VBXCQM) | Read the bands with a meter check. Match capacitance, lead spacing, voltage and electrolytic polarity. Use the marked lead pitch even when a part differs from the drawing. |
-| [Original fuse kit](https://www.amazon.com/dp/B0F6T8X81M), [assortment details](https://www.amazon.de/dp/B0F6T8X81M), [distribution kit](https://www.amazon.ca/dp/B0BN55WVDB) | Four holders and twenty high-value blades. Check both strips, both combs and their current ratings. The added low-value fuses must fit the same standard ATC/ATO footprint. |
+| [Original fuse kit](https://www.amazon.com/dp/B0F6T8X81M), [assortment details](https://www.amazon.de/dp/B0F6T8X81M), [distribution kit](https://www.amazon.ca/dp/B0BN55WVDB) | Four holders and twenty high-value blades. Check both strips, both combs and their current ratings. Only F0 uses an original 10 A blade. |
+| [Extra holders](https://www.amazon.com/dp/B0F6NPV287), [small blades](https://www.amazon.com/dp/B07G33XCHM), [insulated rings](https://www.amazon.com/dp/B0CHR87N2D) | Check for four 16 AWG holders, standard ATC/ATO fit, the [specified counts and ratings](connections.md#fuses) and a barrel and ring that fit each DC wire and screw. None of these parts replaces AC protection. |
 
 Some regional pages or individual data sheets may be unavailable. Treat the links as part identifiers. No seller photo proves the variant in a bag. Unidentified wiring, loads and revisions stay off until the checks in phases 1 and 3 pass.
 
 ## Corrections
 
-Line numbers refer to the public tree at `57ee200` before these edits. The last rows refer to the earlier workshop notes. Use the right column when an older printout differs.
+### Supply update
+
+These references use the public files at `5304a1d`. Keep any earlier printout separate from the current instructions.
+
+| Earlier file and lines | Current instructions |
+|---|---|
+| `README.md:29`, `docs/hardware/bill-of-materials.md:38`, `docs/build-guide.md:47,119` | The original supplies are on hand. The Lite and five additional items are ordered. Use four holders for limited tests or seven in the full layout. One stays spare. |
+| `docs/safety.md:11,17`, `docs/hardware/connections.md:23`, `docs/hardware/wiring-map.html:293,359` | Identify both converter pairs. Verify the DC return in 5.3. Keep chassis, earth and speaker leads out of it. Select new AC protection for the installed load. |
+| `docs/machines/ice-mini-dunxx.md:36,41-42,65`, `docs/machines/adding-a-machine.md:20`, `docs/hardware/wiring-map.html:340,353,366` | Use D.2 for the basket signal. Verify the second switch, display and dispenser. The ESP32 drives the display through B. |
+| `firmware/README.md:33,42`, `docs/hardware/hoop-motor.md:52` | Keep the actual ticket feed and hoop disconnected during diagnostics. Never reconnect the dead board for travel timing. |
+| `web/PROTOCOL.md:3,14,40,46`, `web/index.html:928`, `web/MCP.md:3-5` | The simulator uses `tixMotor` for the dispenser command. The label cannot identify P2-11. The USB sketch does not host the page or accept network commands. |
+
+### Original plan
+
+Line numbers refer to the public tree at `57ee200`. The last rows refer to the earlier workshop notes. Use the right column when an older printout differs.
 
 | Earlier file and lines | What changes at the bench |
 |---|---|
@@ -74,7 +89,7 @@ Line numbers refer to the public tree at `57ee200` before these edits. The last 
 | `docs/hardware/wiring.md:51-53,60,115-118,131`, `docs/hardware/wiring-map.html:347-350,372,472,475` | GPIO8 to 11 drive C1 before C2. Qualify each load. Never assume 300 mA from a direct 3.3 V input or parallel channels. The dispenser may have a logic command. |
 | `docs/hardware/wiring.md:94-99`, `docs/hardware/wiring-map.html:264-283`, `docs/safety.md:7-12` | Retain earth and the selector check. Removing the original board loses all three fuses. The DC trunk fuse does not protect the line. Reassess the AC fuse for the new load. |
 | `docs/hardware/wiring.md:27,98,119-120,133-135`, `docs/hardware/wiring-map.html:228-234,283,300,325,373,473` | Buffer RPWM and LPWM. Add GPIO14 on B with separate outputs for both enables. Keep F5 open. Leave IS open. A 43 A chip figure does not qualify a running motor. Check clutch slip only with power off. |
-| `docs/hardware/wiring.md:124,137`, `docs/hardware/wiring-map.html:243-246` | Keep the series 1 kΩ. Fit 100 µF before playback. Use both player grounds. The speaker floats. |
+| `docs/hardware/wiring.md:124,137`, `docs/hardware/wiring-map.html:243-246` | Keep the series 1 kΩ. Fit 100 µF on E for installed playback. Use both player grounds. The speaker floats. |
 | `docs/machines/ice-mini-dunxx.md:41-42,100-103` | The basket board's supply and output have different limits. The unconfirmed harness and encoder details remain measurements. |
 | `firmware/README.md:27,31-45`, `web/PROTOCOL.md:13-14,37-46` | Preserve the I/O order. Future game tests need the actual protocol, position fault stop and command timeout. The USB tests leave ticket payout and movement disabled. |
 | Earlier `SHOPPING-LIST.md:11-26,32-38` versus `:50-53,59-62,68,79-80` | Use the dated order for DIANN, HiLetgo, one player, four holders and 7.5 to 25 A blades. Ignore the older alternate converter, driver and quantities. The Lite is a later purchase. |
