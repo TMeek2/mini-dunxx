@@ -1,0 +1,196 @@
+name: PR description
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+permissions: {}
+jobs:
+  description:
+    if: github.event.pull_request.draft == false && github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check description and evidence
+        shell: python
+        run: |
+          import json, os, re
+
+          def check(body, head):
+              def filled(value):
+                  value = re.sub(r"<summary>.*?</summary>|</?details>", "", value, flags=re.S)
+                  return value.strip().strip(" *_.-").lower() not in {
+                      "",
+                      "tbd",
+                      "todo",
+                      "n/a",
+                      "none",
+                      "pending",
+                      "placeholder",
+                      "...",
+                  } and not re.fullmatch(r"<[^>]*>", value.strip())
+
+              def require(condition, message):
+                  if not condition:
+                      raise SystemExit(message)
+
+              require(re.fullmatch("[0-9a-f]{40}", head), "Supply the full head SHA.")
+              body = body.replace("\r\n", "\n")
+              body = re.sub(
+                  r"`[^`\n]*`|<!--.*?(?:-->|\Z)",
+                  lambda match: "" if match[0].startswith("<!--") else match[0],
+                  body,
+                  flags=re.S,
+              )
+              body = re.sub(r"^ {0,3}(?:#|#{3,6})(?:[ \t]+.*)?$", "", body, flags=re.M)
+              parts = re.split(r"^## (.+?)[ \t]*$", body, flags=re.M)
+              require(len(set(parts[1::2])) == len(parts[1::2]), "Remove duplicate headings.")
+              sections = dict(zip(parts[1::2], parts[2::2]))
+              for name in ("Problem", "Change", "Scope", "Proof", "Risk", "Review"):
+                  require(
+                      name in sections and filled(sections[name]), "Fill in ## " + name + " once."
+                  )
+
+              for name in ("Proof", "Risk", "Review"):
+                  visible, _, fold = sections[name].partition("<details>")
+                  record, end, _ = fold.rpartition("</details>")
+                  summary = re.match(r"\s*<summary>([^<]+)</summary>", record)
+                  require(
+                      end and summary and filled(summary[1]),
+                      "Fold the " + name + " record with a summary.",
+                  )
+                  if name == "Proof":
+                      sections["Overview"] = visible
+                      require(
+                          filled(re.sub(r"^(?:- )?UI:.*", "", visible, flags=re.M)),
+                          "Summarize the observed result above Verification.",
+                      )
+                  sections[name] = record
+
+              def field(section, label, optional=False):
+                  values = re.findall(
+                      r"^(?:- )?" + label + r":[ \t]*(.*)$", sections[section], re.M
+                  )
+                  require(
+                      len(values) == 1
+                      and (
+                          filled(values[0]) or (optional and values[0].strip().lower() == "none")
+                      ),
+                      "Fill in " + label + " once.",
+                  )
+                  return values[0].strip()
+
+              ui = field("Overview", "UI", True)
+              require(
+                  ui in ("none", "visual", "interaction"),
+                  "Set UI to none, visual or interaction.",
+              )
+              for label in ("Fails without the change", "Safe because", "Not checked"):
+                  field("Proof", label, label == "Not checked")
+              for label in ("Tier", "Who notices", "Reaches", "Undo", "Release note"):
+                  field("Risk", label, label == "Release note")
+              require(
+                  field("Proof", "Evidence level")
+                  in (
+                      "reproduced in the app",
+                      "ran it",
+                      "walked through",
+                      "cited line",
+                      "asserted",
+                  ),
+                  "Use an evidence level from the template.",
+              )
+              require(
+                  re.match(r"^(low|medium|high)\b.+", field("Risk", "Tier")),
+                  "Give a tier and reason.",
+              )
+              commands = [
+                  line for line in sections["Proof"].splitlines() if line.startswith("- `")
+              ]
+              require(commands, "Include a command, full head, exit code and observation.")
+              for line in commands:
+                  match = re.fullmatch(r"- `([^`]+)` on " + head + r" \(exit 0\) (.+)", line)
+                  require(
+                      match and all(map(filled, match.groups())),
+                      "Check the command, head, exit 0 and observation.",
+                  )
+              if [
+                  line for line in sections["Review"].splitlines() if line.startswith("Verifier:")
+              ] != ["Verifier: pending"]:
+                  verdict = field("Review", "Verifier")
+                  require(
+                      re.fullmatch(
+                          r"PASS(?:\+NOTES)? by .+ on " + head + r"(?: \(.*\))?", verdict
+                      ),
+                      "Give the review result on this head or mark the verifier pending.",
+                  )
+
+              def rows(name, header):
+                  lines = [
+                      re.split(r"(?<!\\)\|", line.strip().strip("|"))
+                      for line in sections.get(name, "").splitlines()
+                      if line.strip().startswith("|")
+                  ]
+                  require(
+                      len(lines) >= 3
+                      and [s.strip() for s in lines[0]] == header
+                      and len(lines[1]) == len(header)
+                      and all(re.fullmatch(r"\s*:?-+:?\s*", s) for s in lines[1]),
+                      "Complete the " + name + " table.",
+                  )
+                  return [[s.strip() for s in row] for row in lines[2:]]
+
+              require(
+                  ui != "none" or "Before & After" not in sections,
+                  "Remove unused comparison or set UI.",
+              )
+              if ui != "none" or "Surfaces" in sections:
+                  for row in rows("Surfaces", ["Surface", "Status", "Verification"]):
+                      require(
+                          len(row) == 3
+                          and all(map(filled, row))
+                          and row[1] in ("Tested", "Partial", "Untested")
+                          and (
+                              row[1] != "Tested"
+                              or not re.search(
+                                  r"^(?:untested|not (?:tested|run|checked|verified))\b",
+                                  row[2],
+                                  re.I,
+                              )
+                          )
+                          and row[2].lower()
+                          not in ("pass", "passed", "ok", "tested", "works", "yes"),
+                          "Give an observation or gap for each surface.",
+                      )
+              if ui != "none":
+                  attachment = r"https://github\.com/user-attachments/assets/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+                  images = set()
+                  for row in rows("Before & After", ["Before", "After"]):
+                      links = [
+                          re.search(
+                              r'(?:!\[[^\]]*\]\(|<img [^>]*src=")(' + attachment + r')(?:\)|")',
+                              cell,
+                          )
+                          for cell in row
+                      ]
+                      require(
+                          len(links) == 2 and all(links) and links[0][1] != links[1][1],
+                          "Attach distinct before and after screenshots.",
+                      )
+                      images.update(link[1] for link in links)
+                  if ui == "interaction":
+                      require(
+                          set(
+                              re.findall(
+                                  r"^(" + attachment + r")[ \t]*$",
+                                  re.sub(
+                                      r"<img\b[^>]*>", "", sections["Before & After"], flags=re.I
+                                  ),
+                                  re.M,
+                              )
+                          )
+                          - images,
+                          "Put the GitHub recording URL on its own line.",
+                      )
+
+          with open(os.environ["GITHUB_EVENT_PATH"]) as event:
+              pr = json.load(event)["pull_request"]
+          check(pr["body"] or "", pr["head"]["sha"])
